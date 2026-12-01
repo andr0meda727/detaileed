@@ -8,15 +8,22 @@ import { ADD_CARD, CARD } from '@/shared/ui/cardGrid';
 import { useDeleteService, useServices } from '@/features/services/api/services';
 import { fromPrice, type Service } from '@/features/services/model/types';
 import { ServiceFormModal } from '@/features/services/components/ServiceFormModal';
+import { useStudio } from '@/features/studios';
+import { canManageStudio } from '@/shared/lib/studioRole';
 
 interface ServicesSettingsProps {
   addToast: (message: string, type: 'success' | 'error') => void;
 }
 
-/** Studio settings tab: the studio's services as cards (category, duration, prices); click one to edit it. */
+/**
+ * Studio settings tab: the studio's services as cards (category, duration, prices). Owners and managers click one to
+ * edit it and add or delete services; employees only see the price list.
+ */
 export function ServicesSettings({ addToast }: ServicesSettingsProps) {
   const { data: items = [], isLoading } = useServices();
   const deleteService = useDeleteService();
+  const { selectedStudio } = useStudio();
+  const canManage = canManageStudio(selectedStudio?.role);
   // The open form: a new service (null) or one to edit; `key` remounts it with fresh values.
   const [form, setForm] = useState<{ key: number; service: Service | null } | null>(null);
   const openForm = (service: Service | null) => setForm({ key: Date.now(), service });
@@ -40,13 +47,15 @@ export function ServicesSettings({ addToast }: ServicesSettingsProps) {
         <p className="text-sm text-muted-foreground">
           <span className="font-mono tabular-nums">{items.length}</span> usług
         </p>
-        <Button onClick={() => openForm(null)} icon={Plus}>
-          Dodaj usługę
-        </Button>
+        {canManage && (
+          <Button onClick={() => openForm(null)} icon={Plus}>
+            Dodaj usługę
+          </Button>
+        )}
       </div>
 
       {items.length === 0 ? (
-        <EmptyState message="Brak usług. Dodaj pierwszą." icon={Wrench} />
+        <EmptyState message={canManage ? 'Brak usług. Dodaj pierwszą.' : 'Brak usług.'} icon={Wrench} />
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => {
@@ -56,14 +65,18 @@ export function ServicesSettings({ addToast }: ServicesSettingsProps) {
                 <Badge size="sm" dot={false} className="self-start">
                   {serviceCategoryLabel(item.category)}
                 </Badge>
-                {/* The whole card opens the form: the button's overlay covers it, the delete button sits above. */}
-                <button
-                  type="button"
-                  onClick={() => openForm(item)}
-                  className="pr-8 text-left text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
-                >
-                  {item.name}
-                </button>
+                {canManage ? (
+                  // The whole card opens the form: the button's overlay covers it, the delete button sits above.
+                  <button
+                    type="button"
+                    onClick={() => openForm(item)}
+                    className="pr-8 text-left text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                  >
+                    {item.name}
+                  </button>
+                ) : (
+                  <p className="text-sm font-medium text-foreground">{item.name}</p>
+                )}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <Clock size={12} strokeWidth={1.75} aria-hidden />
@@ -79,21 +92,25 @@ export function ServicesSettings({ addToast }: ServicesSettingsProps) {
                     )}
                   </span>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  icon={Trash2}
-                  aria-label={`Usuń ${item.name}`}
-                  onClick={() => setDeleting(item)}
-                  className="absolute top-3 right-3 z-10"
-                />
+                {canManage && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={Trash2}
+                    aria-label={`Usuń ${item.name}`}
+                    onClick={() => setDeleting(item)}
+                    className="absolute top-3 right-3 z-10"
+                  />
+                )}
               </div>
             );
           })}
-          <button type="button" onClick={() => openForm(null)} className={ADD_CARD}>
-            <Plus size={20} strokeWidth={1.75} aria-hidden />
-            <span className="text-sm font-medium">Dodaj</span>
-          </button>
+          {canManage && (
+            <button type="button" onClick={() => openForm(null)} className={ADD_CARD}>
+              <Plus size={20} strokeWidth={1.75} aria-hidden />
+              <span className="text-sm font-medium">Dodaj</span>
+            </button>
+          )}
         </div>
       )}
 

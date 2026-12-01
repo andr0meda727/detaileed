@@ -1,15 +1,15 @@
 import { Alert } from '@detaileed/ui';
 import { useStudio } from '@/features/studios';
-import { isOwnerRole } from '@/shared/lib/studioRole';
+import { canManageStudio } from '@/shared/lib/studioRole';
 import { useSchedule } from '@/features/planning/api/planning';
 import { BaysSettings } from '@/features/planning/components/settings/BaysSettings';
 import { ScheduleSettings } from '@/features/planning/components/settings/ScheduleSettings';
 import { ClosuresSettings } from '@/features/planning/components/settings/ClosuresSettings';
 
-/** Studio settings tab: bays, opening hours, planning rules and closures. Owners edit; others see them. */
+/** Studio settings tab: bays, opening hours, planning rules and closures. Owners and managers edit; employees see them. */
 export function PlanningSettings() {
   const { selectedStudio } = useStudio();
-  const canEdit = isOwnerRole(selectedStudio?.role);
+  const canEdit = canManageStudio(selectedStudio?.role);
   const { data: schedule } = useSchedule();
 
   return (
@@ -26,7 +26,7 @@ export function PlanningSettings() {
       <BaysSettings canEdit={canEdit} />
       {schedule && <ClosuresSettings closures={schedule.closures} canEdit={canEdit} />}
       {schedule && (
-        // A fresh form whenever the saved schedule changes (e.g. after another owner's save).
+        // A fresh form whenever the saved schedule changes (e.g. after another manager's save).
         <ScheduleSettings key={JSON.stringify(schedule.openingHours)} schedule={schedule} canEdit={canEdit} />
       )}
     </div>

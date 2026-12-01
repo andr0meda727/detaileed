@@ -79,12 +79,13 @@ describe('Sidebar', () => {
     expect(screen.getByLabelText('3 oczekujących')).toBeInTheDocument();
   });
 
-  it('hides the team screen from employees and the badge when nothing is pending', async () => {
+  it('hides the team and report screens from employees and the badge when nothing is pending', async () => {
     state.studioIndex = 1;
     state.pending = 0;
     renderSidebar('/s/staff');
     const nav = await screen.findByRole('navigation', { name: 'Studio' });
     expect(within(nav).queryByRole('link', { name: 'Zespół' })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: 'Raporty' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Zapytania' })).toBeInTheDocument();
   });
 

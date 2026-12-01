@@ -13,6 +13,8 @@ import { useInventory } from '@/features/inventory/api/inventory';
 import { useCategories } from '@/features/inventory/api/categories';
 
 import { GlobalHeader } from '@/shared/ui/GlobalHeader';
+import { useStudio } from '@/features/studios';
+import { canManageStudio } from '@/shared/lib/studioRole';
 
 import { CreateBookingModal } from '@/features/bookings';
 import { CreateClientModal } from '@/features/clients';
@@ -29,6 +31,9 @@ const SECTIONS = [
 export const InventoryView: React.FC = () => {
   const { data: items = [], isLoading: isInventoryLoading } = useInventory();
   const { data: categories = [] } = useCategories();
+  // Employees record deliveries and use; the product catalogue is for owners and managers
+  const { selectedStudio } = useStudio();
+  const canManage = canManageStudio(selectedStudio?.role);
 
   const { category: selectedCategoryName = null } = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
@@ -79,14 +84,14 @@ export const InventoryView: React.FC = () => {
             categories={categories}
             category={selectedCategoryName}
             onCategoryChange={setSelectedCategoryName}
-            onAdd={() => handleOpenModal()}
+            onAdd={canManage ? () => handleOpenModal() : undefined}
           />
 
           <InventoryTable
             items={filteredItems}
             isLoading={isInventoryLoading}
             dimmed={searchQuery !== debouncedSearchQuery}
-            onEdit={handleOpenModal}
+            onEdit={canManage ? handleOpenModal : undefined}
             onOpenHistory={(item) => setHistoryItemId(item.id)}
           />
         </>

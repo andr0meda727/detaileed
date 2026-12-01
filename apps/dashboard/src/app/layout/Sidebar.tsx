@@ -53,7 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ studioId, onLogout, isOpen = f
     { to: '/s/$studioId/clients', icon: Users, label: 'Klienci' },
     ...(isEmployee ? [] : [{ to: '/s/$studioId/team', icon: Shield, label: 'Zespół' } satisfies NavItem]),
     { to: '/s/$studioId/inventory', icon: Package, label: 'Magazyn' },
-    { to: '/s/$studioId/reports', icon: BarChart3, label: 'Raporty' },
+    ...(isEmployee ? [] : [{ to: '/s/$studioId/reports', icon: BarChart3, label: 'Raporty' } satisfies NavItem]),
   ];
 
   return (

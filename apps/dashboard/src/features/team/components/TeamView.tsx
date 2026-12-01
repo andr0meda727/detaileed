@@ -17,7 +17,8 @@ import { CreateBookingModal } from '@/features/bookings';
 import { CreateClientModal } from '@/features/clients';
 
 import { useStudio } from '@/features/studios';
-import { isOwnerRole } from '@/shared/lib/studioRole';
+import { canManageStudio, isOwnerRole } from '@/shared/lib/studioRole';
+import { invitableRoles } from '@/features/team/model/roles';
 
 export const TeamView: React.FC = () => {
   const { data: employees = [], isLoading: loading, refetch } = useEmployees();
@@ -36,6 +37,8 @@ export const TeamView: React.FC = () => {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
   const isOwner = isOwnerRole(selectedStudio?.role);
+  // Managers invite employees; removing people and changing roles stays with the owner
+  const canInvite = canManageStudio(selectedStudio?.role);
 
   const handleInvite = async (roleId: number, email: string) => {
     try {
@@ -95,7 +98,7 @@ export const TeamView: React.FC = () => {
           onClear={() => setSearchQuery('')}
           wrapperClassName="sm:max-w-sm"
         />
-        {isOwner && (
+        {canInvite && (
           <Button variant="secondary" icon={UserPlus} onClick={() => setIsInviteModalOpen(true)}>
             Zaproś do zespołu
           </Button>
@@ -142,6 +145,7 @@ export const TeamView: React.FC = () => {
         isOpen={isInviteModalOpen}
         onClose={() => setIsInviteModalOpen(false)}
         onInvite={handleInvite}
+        roles={invitableRoles(isOwner)}
       />
 
       <CreateClientModal isOpen={isClientModalOpen} onClose={() => setIsClientModalOpen(false)} />
