@@ -11,7 +11,7 @@ import { serviceFormDefaults, toServiceInput } from '@/features/services/model/s
 import type { Service } from '@/features/services/model/types';
 import { RecipeEditor } from '@/features/inventory';
 import { useStudio } from '@/features/studios';
-import { isOwnerRole } from '@/shared/lib/studioRole';
+import { canManageStudio } from '@/shared/lib/studioRole';
 
 interface ServiceFormModalProps {
   isOpen: boolean;
@@ -93,8 +93,8 @@ export function ServiceFormModal({ isOpen, service, onClose }: ServiceFormModalP
           </Button>
         </div>
       </form>
-      {/* Materials are kept per service, so they can be set once it exists (owners only). */}
-      {service && isOwnerRole(selectedStudio?.role) && (
+      {/* Materials are kept per service, so they can be set once it exists (owners and managers). */}
+      {service && canManageStudio(selectedStudio?.role) && (
         <div className="mt-6 border-t border-border pt-5">
           <RecipeEditor serviceId={service.id} />
         </div>

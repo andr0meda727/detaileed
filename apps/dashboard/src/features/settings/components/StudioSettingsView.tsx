@@ -10,7 +10,7 @@ import { GlobalHeader } from '@/shared/ui/GlobalHeader';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger, useToast } from '@detaileed/ui';
 import { StudioDetailsSettings, StudioTimeZoneSettings, useStudio } from '@/features/studios';
-import { isEmployeeRole, isOwnerRole } from '@/shared/lib/studioRole';
+import { canManageStudio, isEmployeeRole } from '@/shared/lib/studioRole';
 
 type TabId = 'services' | 'categories' | 'employees' | 'planning' | 'listing' | 'studio';
 
@@ -30,7 +30,8 @@ export const StudioSettingsView: React.FC = () => {
   const { addToast } = useToast();
   const { selectedStudio } = useStudio();
   const isEmployee = isEmployeeRole(selectedStudio?.role);
-  // Employees can't see the employees tab, so they fall back to services.
+  const canManage = canManageStudio(selectedStudio?.role);
+  // Employees can't see the employees tab (owners and managers invite), so they fall back to services.
   const activeTab = isEmployee && selectedTab === 'employees' ? 'services' : selectedTab;
   const tabs = useMemo(() => TABS.filter((tab) => !(isEmployee && tab.id === 'employees')), [isEmployee]);
 
@@ -52,8 +53,8 @@ export const StudioSettingsView: React.FC = () => {
           <ServicesSettings addToast={addToast} />
         </TabsContent>
         <TabsContent value="categories" className="flex flex-col gap-8">
-          <CategoriesSettings addToast={addToast} />
-          <SizeFactorsSettings canEdit={isOwnerRole(selectedStudio?.role)} />
+          <CategoriesSettings addToast={addToast} canEdit={canManage} />
+          <SizeFactorsSettings canEdit={canManage} />
         </TabsContent>
         {!isEmployee && (
           <TabsContent value="employees">

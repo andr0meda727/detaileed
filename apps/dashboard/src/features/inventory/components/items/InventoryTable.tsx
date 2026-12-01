@@ -22,7 +22,8 @@ interface InventoryTableProps {
   isLoading: boolean;
   /** Fades the list while a new search is pending. */
   dimmed: boolean;
-  onEdit: (item: InventoryItem) => void;
+  /** Leave out to hide editing (only owners and managers edit products). */
+  onEdit?: (item: InventoryItem) => void;
   /** Opens the item's stock history with deliveries and stocktakes. */
   onOpenHistory: (item: InventoryItem) => void;
 }
@@ -109,13 +110,15 @@ export const InventoryTable: React.FC<InventoryTableProps> = ({ items, isLoading
                       aria-label={`Historia i dostawy: ${item.name}`}
                       onClick={() => onOpenHistory(item)}
                     />
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={Pencil}
-                      aria-label={`Edytuj: ${item.name}`}
-                      onClick={() => onEdit(item)}
-                    />
+                    {onEdit && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        icon={Pencil}
+                        aria-label={`Edytuj: ${item.name}`}
+                        onClick={() => onEdit(item)}
+                      />
+                    )}
                   </div>
                 </TableCell>
               </TableRow>

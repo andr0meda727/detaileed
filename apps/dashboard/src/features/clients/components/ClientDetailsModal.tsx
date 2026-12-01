@@ -11,7 +11,8 @@ interface ClientDetailsModalProps {
   onEditClient: (client: Client) => void;
   onAddVehicle: () => void;
   onEditVehicle: (vehicleId: string) => void;
-  onDeleteVehicle: (vehicleId: string) => void;
+  /** Leave out to hide deleting (only owners and managers delete). */
+  onDeleteVehicle?: (vehicleId: string) => void;
 }
 
 function ContactRow({ icon: Icon, label, value }: { icon: typeof Phone; label: string; value: string | null }) {
@@ -33,7 +34,7 @@ function VehicleRow({
 }: {
   vehicle: Client['vehicles'][number];
   onEdit: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 }) {
   const name = [vehicle.brand, vehicle.model].filter(Boolean).join(' ') || 'Pojazd';
   const size = vehicleSizeLabel(vehicle.size);
@@ -61,13 +62,15 @@ function VehicleRow({
           aria-label={`Edytuj pojazd ${vehicle.licensePlate}`}
           onClick={onEdit}
         />
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={Trash2}
-          aria-label={`Usuń pojazd ${vehicle.licensePlate}`}
-          onClick={onDelete}
-        />
+        {onDelete && (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={Trash2}
+            aria-label={`Usuń pojazd ${vehicle.licensePlate}`}
+            onClick={onDelete}
+          />
+        )}
       </div>
     </li>
   );
@@ -120,7 +123,7 @@ export const ClientDetailsModal: React.FC<ClientDetailsModalProps> = ({
                   key={v.id}
                   vehicle={v}
                   onEdit={() => onEditVehicle(v.id)}
-                  onDelete={() => onDeleteVehicle(v.id)}
+                  onDelete={onDeleteVehicle && (() => onDeleteVehicle(v.id))}
                 />
               ))}
             </ul>

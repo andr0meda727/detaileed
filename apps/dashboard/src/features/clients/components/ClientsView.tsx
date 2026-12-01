@@ -13,6 +13,8 @@ import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { ClientDetailsModal } from '@/features/clients/components/ClientDetailsModal';
 import { ClientsTable } from '@/features/clients/components/ClientsTable';
 import { filterClients } from '@/features/clients/model/filterClients';
+import { useStudio } from '@/features/studios';
+import { canManageStudio } from '@/shared/lib/studioRole';
 
 export const ClientsView: React.FC = () => {
   const { addToast } = useToast();
@@ -30,6 +32,8 @@ export const ClientsView: React.FC = () => {
   const debouncedSearchQuery = useDebouncedValue(searchQuery);
 
   const deleteVehicleMut = useDeleteVehicle();
+  const { selectedStudio } = useStudio();
+  const canDelete = canManageStudio(selectedStudio?.role);
 
   const activeClientDetail = useMemo(() => {
     return viewingClientDetail ? clients.find((c) => c.id === viewingClientDetail.id) || viewingClientDetail : null;
@@ -106,7 +110,7 @@ export const ClientsView: React.FC = () => {
           setEditingVehicleId(vehicleId);
           setIsVehicleModalOpen(true);
         }}
-        onDeleteVehicle={setDeleteConfirmation}
+        onDeleteVehicle={canDelete ? setDeleteConfirmation : undefined}
       />
 
       {activeClientDetail && (

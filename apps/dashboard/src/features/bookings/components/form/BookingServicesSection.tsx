@@ -4,6 +4,8 @@ import { Badge, Button, FieldError, FormInput, FormSection, cn, useToast } from 
 import { toggleIdSelection } from '@/shared/lib/selection';
 import { getApiErrorMessage } from '@detaileed/domain/apiErrors';
 import { useCreateService, useServices } from '@/features/services';
+import { useStudio } from '@/features/studios';
+import { canManageStudio } from '@/shared/lib/studioRole';
 
 interface BookingServicesSectionProps {
   value: string[];
@@ -11,12 +13,17 @@ interface BookingServicesSectionProps {
   error?: string;
 }
 
-/** Toggle tiles for the studio's services, plus a field that creates a new service and selects it. */
+/**
+ * Toggle tiles for the studio's services, plus (for owners and managers, who keep the price list) a field that
+ * creates a new service and selects it.
+ */
 export function BookingServicesSection({ value, onChange, error }: BookingServicesSectionProps) {
   const { addToast } = useToast();
   const { data: services = [] } = useServices();
   const createService = useCreateService();
   const [newServiceName, setNewServiceName] = useState('');
+  const { selectedStudio } = useStudio();
+  const canAddService = canManageStudio(selectedStudio?.role);
 
   const handleAddService = async () => {
     const name = newServiceName.trim();
@@ -70,23 +77,25 @@ export function BookingServicesSection({ value, onChange, error }: BookingServic
         })}
       </div>
 
-      <div className="flex items-start gap-2 px-5 pb-5">
-        <div className="flex-1">
-          <FormInput
-            aria-label="Nowa usługa"
-            value={newServiceName}
-            onChange={(e) => setNewServiceName(e.target.value)}
-            placeholder="Dodaj inną usługę..."
+      {canAddService && (
+        <div className="flex items-start gap-2 px-5 pb-5">
+          <div className="flex-1">
+            <FormInput
+              aria-label="Nowa usługa"
+              value={newServiceName}
+              onChange={(e) => setNewServiceName(e.target.value)}
+              placeholder="Dodaj inną usługę..."
+            />
+          </div>
+          <Button
+            variant="secondary"
+            icon={Plus}
+            aria-label="Dodaj usługę"
+            onClick={handleAddService}
+            loading={createService.isPending}
           />
         </div>
-        <Button
-          variant="secondary"
-          icon={Plus}
-          aria-label="Dodaj usługę"
-          onClick={handleAddService}
-          loading={createService.isPending}
-        />
-      </div>
+      )}
       <FieldError className="px-5 pb-5">{error}</FieldError>
     </FormSection>
   );

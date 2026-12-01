@@ -9,7 +9,8 @@ interface InventoryFiltersProps {
   /** The chosen category's name, or null for all. */
   category: string | null;
   onCategoryChange: (category: string | null) => void;
-  onAdd: () => void;
+  /** Leave out to hide adding (only owners and managers add products). */
+  onAdd?: () => void;
 }
 
 const ALL = '';
@@ -48,9 +49,11 @@ export function InventoryFilters({
           onChange={(e) => onCategoryChange(e.target.value || null)}
         />
       </div>
-      <Button variant="secondary" icon={Plus} onClick={onAdd} className="sm:ml-auto">
-        Dodaj produkt
-      </Button>
+      {onAdd && (
+        <Button variant="secondary" icon={Plus} onClick={onAdd} className="sm:ml-auto">
+          Dodaj produkt
+        </Button>
+      )}
     </div>
   );
 }
