@@ -23,3 +23,12 @@ export function isEmployeeRole(role?: string | null): boolean {
 export function isOwnerRole(role?: string | null): boolean {
   return normalizeStudioRole(role) === 'Owner';
 }
+
+/**
+ * Owners and managers set the studio up (services, prices, bays, opening hours, the product catalogue), delete
+ * records, generate reports and invite employees. The API enforces the same split (policy `OwnerOrManager`).
+ */
+export function canManageStudio(role?: string | null): boolean {
+  const normalized = normalizeStudioRole(role);
+  return normalized === 'Owner' || normalized === 'Manager';
+}

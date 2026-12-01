@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { ASSIGNABLE_ROLES } from '@/features/team/model/roles';
+import { EMPLOYEE_ROLE_ID, type Role } from '@/features/team/model/roles';
 import { Mail, UserPlus } from 'lucide-react';
 import { Button, FormInput, Modal, RadioCardGroup } from '@detaileed/ui';
 
@@ -7,11 +7,13 @@ interface InviteEmployeeModalProps {
   isOpen: boolean;
   onClose: () => void;
   onInvite: (selectedRole: number, email: string) => Promise<void>;
+  /** The roles the caller may invite to (a manager only employees). */
+  roles: Role[];
 }
 
-const DEFAULT_ROLE_ID = 3; // the employee role
+const DEFAULT_ROLE_ID = EMPLOYEE_ROLE_ID;
 
-export const InviteEmployeeModal: React.FC<InviteEmployeeModalProps> = ({ isOpen, onClose, onInvite }) => {
+export const InviteEmployeeModal: React.FC<InviteEmployeeModalProps> = ({ isOpen, onClose, onInvite, roles }) => {
   const rolesLabelId = useId();
   const [email, setEmail] = useState('');
   const [selectedRole, setSelectedRole] = useState<number>(DEFAULT_ROLE_ID);
@@ -54,7 +56,7 @@ export const InviteEmployeeModal: React.FC<InviteEmployeeModalProps> = ({ isOpen
             value={String(selectedRole)}
             onValueChange={(value) => setSelectedRole(Number(value))}
             disabled={isSubmitting}
-            options={ASSIGNABLE_ROLES.map((role) => ({
+            options={roles.map((role) => ({
               value: String(role.id),
               label: role.name,
               description: role.description,
