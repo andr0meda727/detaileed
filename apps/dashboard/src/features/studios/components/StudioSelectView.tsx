@@ -11,10 +11,6 @@ interface StudioSelectViewProps {
   onSelect: (studio: Studio) => void;
 }
 
-/** Owners and managers can create a new studio (anyone can create their first). */
-const canCreateStudio = (studios: Studio[]) =>
-  studios.length === 0 || studios.some((s) => s.role === 'Owner' || s.role === 'Manager');
-
 // ─── View ─────────────────────────────────────────────────────────────────────
 export const StudioSelectView: React.FC<StudioSelectViewProps> = ({ onSelect }) => {
   const { data: studios = [], isLoading, isError, refetch } = useStudios();
@@ -46,7 +42,8 @@ export const StudioSelectView: React.FC<StudioSelectViewProps> = ({ onSelect }) 
     handleSelect(newStudio);
   };
 
-  const showCreateCard = !isLoading && !isError && canCreateStudio(studios) && studios.length > 0;
+  // Anyone may open a studio of their own, an employee elsewhere too; the API only caps how many one person owns
+  const showCreateCard = !isLoading && !isError && studios.length > 0;
 
   return (
     <>
