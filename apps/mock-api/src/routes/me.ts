@@ -1,6 +1,8 @@
 import type {
   GarageVehicleDto,
   GarageVehicleRequest,
+  MyBookingDto,
+  MyBookingStatus,
   ProfileDto,
   ProfileRequest,
   ReviewableVisitDto,
@@ -16,7 +18,7 @@ import { newId } from '../store/ids.ts';
 import { paged } from '../store/paging.ts';
 import { durationFor, planningEnabled, priceFor, scheduleOf, withinOpeningHours } from '../store/planning.ts';
 import { db } from '../store/store.ts';
-import type { Booking, GarageVehicle, OnlineRequest } from '../store/types.ts';
+import type { Booking, BookingStatusKey, GarageVehicle, OnlineRequest } from '../store/types.ts';
 import { normalizePlate } from './clients.ts';
 import { publishedStudio } from './marketplace.ts';
 import { toRequestDto } from './requests.ts';
@@ -147,7 +149,11 @@ function visitsOf(user: AuthUser) {
   return state.bookings.filter((b) => clientIds.has(b.clientId));
 }
 
-const VISIT_STATUS = { created: 'Scheduled', completed: 'Completed', cancelled: 'Cancelled' } as const;
+const VISIT_STATUS: Record<BookingStatusKey, MyBookingStatus> = {
+  created: 'Scheduled',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+};
 
 /** A visit as its customer sees it: no notes, client details or bay; times in the studio's zone. */
 function toVisitDto(b: Booking) {
@@ -173,7 +179,7 @@ function toVisitDto(b: Booking) {
     services: b.serviceIds
       .flatMap((id) => state.services.find((s) => s.id === id)?.name ?? [])
       .sort((x, y) => x.localeCompare(y, 'pl')),
-  };
+  } satisfies MyBookingDto;
 }
 
 /** Completed visits of the last 90 days at studios where the customer is a client, not reviewed yet. */
