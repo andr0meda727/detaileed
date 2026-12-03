@@ -5,6 +5,8 @@ import {
   ApiError,
   deleteApiMeVehiclesId,
   getApiMeBookingRequests,
+  getApiMeBookings,
+  getApiMeBookingsId,
   getApiMeProfile,
   getApiMeReviewsPending,
   getApiMeVehicles,
@@ -20,11 +22,13 @@ import {
   type SubmitReviewRequest,
 } from '@detaileed/api-client';
 import { toMyRequest } from '@/features/account/model/requests';
+import { toMyVisit } from '@/features/account/model/visits';
 
 const profileKey = ['/api/me/profile'];
 const vehiclesKey = ['/api/me/vehicles'];
 const requestsKey = ['/api/me/booking-requests'];
 const pendingReviewsKey = ['/api/me/reviews/pending'];
+const visitsKey = ['/api/me/bookings'];
 
 /** The caller's contact details for requests, or null before the first save (`CUSTOMER_PROFILE_NOT_FOUND`). */
 export function useProfile() {
@@ -99,6 +103,32 @@ export function useWithdrawRequest() {
   return useMutation({
     mutationFn: (id: string) => postApiMeBookingRequestsIdWithdraw(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: requestsKey }),
+  });
+}
+
+export const MY_VISITS_PAGE_SIZE = 10;
+
+/** The caller's visits at every studio, newest first. */
+export function useMyVisits(page: number) {
+  return useQuery({
+    queryKey: [...visitsKey, 'page', page],
+    queryFn: async ({ signal }) => {
+      const res = await getApiMeBookings({ Page: page, PageSize: MY_VISITS_PAGE_SIZE }, { signal });
+      return { items: res.items.map(toMyVisit), totalPages: Number(res.totalPages ?? 0) };
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Whether a visit query failed because the visit doesn't exist or isn't the caller's (`BOOKING_NOT_FOUND`). */
+export const isVisitNotFound = (err: unknown) => err instanceof ApiError && err.status === 404;
+
+/** One of the caller's visits; a 404 isn't retried. */
+export function useMyVisit(id: string) {
+  return useQuery({
+    queryKey: [...visitsKey, id],
+    queryFn: async ({ signal }) => toMyVisit(await getApiMeBookingsId(id, { signal })),
+    retry: (failureCount, err) => !isVisitNotFound(err) && failureCount < 1,
   });
 }
 
