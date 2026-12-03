@@ -114,6 +114,27 @@ describe('sample data', () => {
     const reviews = await call<ReviewableVisitDto[]>(mock, customer, 'GET', '/api/me/reviews/pending');
     expect(reviews.body).toHaveLength(2);
   });
+
+  it('has no chat conversations on either side', async () => {
+    const customer = await signIn(mock, CUSTOMER);
+    const studioId = studios.full;
+    const inbox = await call<{ items: unknown[]; totalCount: number }>(mock, owner, 'GET', '/api/conversations', {
+      studioId,
+    });
+    expect(inbox.body).toMatchObject({ items: [], totalCount: 0 });
+    const unread = await call<{ count: number }>(mock, customer, 'GET', '/api/me/conversations/unread-count');
+    expect(unread.body.count).toBe(0);
+    const id = '00000000-0000-4000-8000-000000000000';
+    const messages = await call<{ code: string }>(mock, customer, 'GET', `/api/me/conversations/${id}/messages`);
+    expect(messages.status).toBe(404);
+    expect(messages.body.code).toBe('CONVERSATION_NOT_FOUND');
+    const opened = await call<{ code: string }>(mock, customer, 'POST', '/api/me/conversations', {
+      body: { studioId },
+    });
+    expect(opened.body.code).toBe('CHAT_STUDIO_NOT_AVAILABLE');
+    const anonymous = await call(mock, null, 'GET', '/api/me/conversations');
+    expect(anonymous.status).toBe(401);
+  });
 });
 
 describe('mutations', () => {
