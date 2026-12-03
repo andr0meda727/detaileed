@@ -26,7 +26,7 @@ Password `demo1234` for all three.
 | ------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `wlasciciel@demo.detaileed.com` | Tomasz Wiśniewski, owner  | **Auto Spa Mokotów** (busy: bookings, requests, stock, team, public profile) and **Auto Spa Wola** (new and empty)       |
 | `pracownik@demo.detaileed.com`  | Kamil Nowak, employee     | Auto Spa Mokotów with an employee's rights; an invitation to Auto Spa Wola at `/accept-invitation?token=demo-invitation` |
-| `klient@demo.detaileed.com`     | Marta Zielińska, customer | profile, two cars, requests in every status (one at another studio), two visits to review                                |
+| `klient@demo.detaileed.com`     | Marta Zielińska, customer | profile, two cars, requests in every status (one at another studio), visits (one cancelled), two to review               |
 
 Sign-up works too: a new account is confirmed and signed in straight away. Emails are never sent; the links Supabase
 would email (password reset, confirmation, team invitations) are printed in the mock's console.
@@ -40,6 +40,8 @@ would email (password reset, confirmation, team invitations) are printed in the 
 - `/api/*`: every method and path of `packages/api-client/openapi.json` (a test checks this), answering with the
   generated models. The API checks the token and `X-Studio-Id` like the real one, and errors are ProblemDetails with
   the `code`s the apps turn into messages (`BAY_TAKEN`, `LISTING_NOT_FOUND`, `CUSTOMER_GARAGE_FULL`, …).
+  A customer's visits (`/api/me/bookings`) are the bookings of the studios' clients linked to their account. The
+  chat (`/api/conversations`, `/api/me/conversations`) is a stub: no conversations, nothing unread.
 - CORS for any `http://localhost:*` origin.
 
 The data is in Europe/Warsaw and dated from today: about eight weeks of past visits and three weeks ahead, so today's
