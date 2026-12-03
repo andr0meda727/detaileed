@@ -6,6 +6,7 @@ export { GarageView } from './components/GarageView';
 export { CarFields } from './components/CarFields';
 export { MyRequestsView } from './components/MyRequestsView';
 export { MyVisitsView } from './components/MyVisitsView';
+export { VisitDetails } from './components/VisitDetails';
 export { PendingReviews } from './components/PendingReviews';
 export { ChangePasswordForm } from './components/ChangePasswordForm';
 export { useGarage, useProfile, useSubmitRequest } from './api/me';
