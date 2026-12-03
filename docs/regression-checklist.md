@@ -78,6 +78,11 @@ for structural refactors go through all of it. Labels in quotes are what the scr
       `/account/bookings?sent=1` shows the notice.
 - [ ] Account: contact details, cars (add, edit, delete, garage full / duplicate plate messages), requests (withdraw a
       pending one), reviews of finished visits, password change (with the emailed code when asked).
+- [ ] Visits (`/account/visits`): newest first with status, day and hours in the studio's time zone, services, car
+      and price; the "Wizyty" tab stays marked on a visit's page. `/account/visits/<id>` shows the length, the final
+      price and when it was completed or cancelled; "Wystaw opinię" only on a visit waiting for a review (it goes
+      away after sending); someone else's or a made-up id shows "Nie znaleziono wizyty". An accepted request links
+      to its visit ("Szczegóły wizyty").
 - [ ] `/for-studios`: the landing page and its dashboard demo in both themes and at phone width; its links work.
 - [ ] Page source: `noindex` on sign-in, password, account and booking pages, not on `/` or studio pages;
       `/robots.txt` lists the same paths; `/sitemap.xml` lists the published studios.

@@ -2,6 +2,7 @@ import { supabaseRoutes } from '../auth/supabase.ts';
 import type { Route } from '../router.ts';
 import { recordConsumption } from '../store/inventory.ts';
 import { bookingRoutes, onBookingCompleted } from './bookings.ts';
+import { chatRoutes } from './chat.ts';
 import { clientRoutes } from './clients.ts';
 import { inventoryRoutes } from './inventory.ts';
 import { marketplaceRoutes } from './marketplace.ts';
@@ -28,4 +29,5 @@ export const routes: Route[] = [
   ...marketplaceRoutes,
   ...requestRoutes,
   ...meRoutes,
+  ...chatRoutes,
 ];

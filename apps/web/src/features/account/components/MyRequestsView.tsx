@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CalendarCheck, Clock, Inbox } from 'lucide-react';
+import { CalendarCheck, ChevronRight, Clock, Inbox } from 'lucide-react';
 import { Alert, Badge, Button, EmptyState, LicensePlate, Pagination, Skeleton, useToast } from '@detaileed/ui';
 import { formatPln } from '@detaileed/domain/money';
 import { DEFAULT_TIME_ZONE, formatInZone } from '@detaileed/domain/studioTime';
@@ -66,6 +66,16 @@ function RequestItem({ request }: { request: MyRequest }) {
         <p className="border-l-2 border-border-strong pl-3 text-sm text-muted-foreground">
           Studio: {request.rejectionReason}
         </p>
+      )}
+      {request.booking && (
+        <div className="flex justify-end border-t border-border pt-3">
+          <Button asChild variant="secondary" size="sm">
+            <Link href={`/account/visits/${request.booking.id}`}>
+              Szczegóły wizyty
+              <ChevronRight size={16} strokeWidth={1.75} aria-hidden />
+            </Link>
+          </Button>
+        </div>
       )}
       {request.status === 'Pending' && (
         <div className="flex justify-end border-t border-border pt-3">

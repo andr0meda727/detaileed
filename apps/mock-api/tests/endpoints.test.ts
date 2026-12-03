@@ -3,8 +3,10 @@ import type {
   ClientResponseDto,
   DayBoardDto,
   ListingDto,
+  MyBookingDto,
   PagedResponseOfBookingRequestDto,
   PagedResponseOfBookingResponseDto,
+  PagedResponseOfMyBookingDto,
   PagedResponseOfStudioPinDto,
   ReviewableVisitDto,
   ServiceResponseDto,
@@ -113,6 +115,60 @@ describe('sample data', () => {
     expect(mine.body.items.find((r) => r.status === 'Accepted')?.booking).not.toBeNull();
     const reviews = await call<ReviewableVisitDto[]>(mock, customer, 'GET', '/api/me/reviews/pending');
     expect(reviews.body).toHaveLength(2);
+  });
+
+  it('gives the customer their visits, newest first, in the studio time zone', async () => {
+    const customer = await signIn(mock, CUSTOMER);
+    const visits = await call<PagedResponseOfMyBookingDto>(mock, customer, 'GET', '/api/me/bookings?PageSize=50');
+    const { items } = visits.body;
+    expect(new Set(items.map((v) => v.status))).toEqual(new Set(['Scheduled', 'Completed', 'Cancelled']));
+    expect(items[0].status).toBe('Scheduled');
+    expect(items.every((v) => v.studioName === 'Auto Spa Mokotów' && v.timeZone === 'Europe/Warsaw')).toBe(true);
+    expect(items.find((v) => v.status === 'Cancelled')?.completedAt).not.toBeNull();
+
+    const requests = await call<PagedResponseOfBookingRequestDto>(mock, customer, 'GET', '/api/me/booking-requests');
+    const accepted = requests.body.items.find((r) => r.status === 'Accepted')!;
+    expect(items.map((v) => v.id)).toContain(accepted.booking!.id);
+
+    const page = await call<PagedResponseOfMyBookingDto>(mock, customer, 'GET', '/api/me/bookings?Page=2&PageSize=2');
+    expect(page.body.items.map((v) => v.id)).toEqual(items.slice(2, 4).map((v) => v.id));
+    expect(page.body.totalCount).toBe(items.length);
+
+    const one = await call<MyBookingDto>(mock, customer, 'GET', `/api/me/bookings/${items[0].id}`);
+    expect(one.body.id).toBe(items[0].id);
+    expect(one.body.services.length).toBeGreaterThan(0);
+  });
+
+  it('keeps visits to their customer', async () => {
+    const customer = await signIn(mock, CUSTOMER);
+    const [visit] = (await call<PagedResponseOfMyBookingDto>(mock, customer, 'GET', '/api/me/bookings')).body.items;
+    const other = await call<{ code: string }>(mock, owner, 'GET', `/api/me/bookings/${visit.id}`);
+    expect(other.status).toBe(404);
+    expect(other.body.code).toBe('BOOKING_NOT_FOUND');
+    const theirs = await call<{ totalCount: number }>(mock, owner, 'GET', '/api/me/bookings');
+    expect(theirs.body.totalCount).toBe(0);
+    expect((await call(mock, null, 'GET', '/api/me/bookings')).status).toBe(401);
+  });
+
+  it('has no chat conversations on either side', async () => {
+    const customer = await signIn(mock, CUSTOMER);
+    const studioId = studios.full;
+    const inbox = await call<{ items: unknown[]; totalCount: number }>(mock, owner, 'GET', '/api/conversations', {
+      studioId,
+    });
+    expect(inbox.body).toMatchObject({ items: [], totalCount: 0 });
+    const unread = await call<{ count: number }>(mock, customer, 'GET', '/api/me/conversations/unread-count');
+    expect(unread.body.count).toBe(0);
+    const id = '00000000-0000-4000-8000-000000000000';
+    const messages = await call<{ code: string }>(mock, customer, 'GET', `/api/me/conversations/${id}/messages`);
+    expect(messages.status).toBe(404);
+    expect(messages.body.code).toBe('CONVERSATION_NOT_FOUND');
+    const opened = await call<{ code: string }>(mock, customer, 'POST', '/api/me/conversations', {
+      body: { studioId },
+    });
+    expect(opened.body.code).toBe('CHAT_STUDIO_NOT_AVAILABLE');
+    const anonymous = await call(mock, null, 'GET', '/api/me/conversations');
+    expect(anonymous.status).toBe(401);
   });
 });
 

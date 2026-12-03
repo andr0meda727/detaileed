@@ -1,6 +1,8 @@
 import type {
   GarageVehicleDto,
   GarageVehicleRequest,
+  MyBookingDto,
+  MyBookingStatus,
   ProfileDto,
   ProfileRequest,
   ReviewableVisitDto,
@@ -16,7 +18,7 @@ import { newId } from '../store/ids.ts';
 import { paged } from '../store/paging.ts';
 import { durationFor, planningEnabled, priceFor, scheduleOf, withinOpeningHours } from '../store/planning.ts';
 import { db } from '../store/store.ts';
-import type { GarageVehicle, OnlineRequest } from '../store/types.ts';
+import type { Booking, BookingStatusKey, GarageVehicle, OnlineRequest } from '../store/types.ts';
 import { normalizePlate } from './clients.ts';
 import { publishedStudio } from './marketplace.ts';
 import { toRequestDto } from './requests.ts';
@@ -140,13 +142,52 @@ function submitRequest(req: MockRequest) {
   return toRequestDto(request);
 }
 
+/** Visits at studios where the customer is a client linked to their account. */
+function visitsOf(user: AuthUser) {
+  const state = db();
+  const clientIds = new Set(state.clients.filter((c) => c.customerUserId === user.id).map((c) => c.id));
+  return state.bookings.filter((b) => clientIds.has(b.clientId));
+}
+
+const VISIT_STATUS: Record<BookingStatusKey, MyBookingStatus> = {
+  created: 'Scheduled',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+};
+
+/** A visit as its customer sees it: no notes, client details or bay; times in the studio's zone. */
+function toVisitDto(b: Booking) {
+  const state = db();
+  const studio = state.studios.find((s) => s.id === b.studioId);
+  const vehicle = state.vehicles.find((v) => v.id === b.vehicleId);
+  return {
+    id: b.id,
+    studioId: b.studioId,
+    studioName: studio?.name ?? null,
+    timeZone: studio?.timeZone ?? 'Europe/Warsaw',
+    scheduledAt: b.scheduledAt,
+    endsAt: b.endsAt,
+    completedAt: b.completedAt,
+    status: VISIT_STATUS[b.status],
+    totalPrice: b.price,
+    vehicle: {
+      licensePlate: vehicle?.licensePlate ?? '—',
+      brand: vehicle?.brand ?? null,
+      model: vehicle?.model ?? null,
+      size: vehicle?.size ?? 'Medium',
+    },
+    services: b.serviceIds
+      .flatMap((id) => state.services.find((s) => s.id === id)?.name ?? [])
+      .sort((x, y) => x.localeCompare(y, 'pl')),
+  } satisfies MyBookingDto;
+}
+
 /** Completed visits of the last 90 days at studios where the customer is a client, not reviewed yet. */
 function reviewableVisits(user: AuthUser) {
   const state = db();
   const since = Date.now() - REVIEW_DAYS * 86_400_000;
-  const clientIds = new Set(state.clients.filter((c) => c.customerUserId === user.id).map((c) => c.id));
-  return state.bookings
-    .filter((b) => clientIds.has(b.clientId) && b.status === 'completed' && b.completedAt)
+  return visitsOf(user)
+    .filter((b) => b.status === 'completed' && b.completedAt)
     .filter((b) => new Date(b.completedAt!).getTime() >= since)
     .filter((b) => !state.reviews.some((r) => r.bookingId === b.id))
     .sort((a, b) => b.completedAt!.localeCompare(a.completedAt!));
@@ -218,6 +259,19 @@ export const meRoutes: Route[] = [
     request.status = 'Withdrawn';
     request.decidedAt = new Date().toISOString();
     return empty();
+  }),
+
+  route('GET', '/api/me/bookings', (req) => {
+    const visits = visitsOf(requireUser(req)).sort(
+      (a, b) => b.scheduledAt.localeCompare(a.scheduledAt) || a.id.localeCompare(b.id),
+    );
+    return paged(visits.map(toVisitDto), req.query);
+  }),
+
+  route('GET', '/api/me/bookings/{id}', (req) => {
+    const visit = visitsOf(requireUser(req)).find((b) => b.id === req.params.id);
+    if (!visit) throw problem(404, 'BOOKING_NOT_FOUND', 'Nie znaleziono wizyty.');
+    return toVisitDto(visit);
   }),
 
   route('GET', '/api/me/reviews/pending', (req) =>

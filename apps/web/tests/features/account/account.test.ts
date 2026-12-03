@@ -46,6 +46,7 @@ describe('toMyRequest', () => {
     expect(r.estimatedPrice).toBe(89);
     expect(r.services[0].price).toBe(89);
     expect(r.booking?.totalPrice).toBe(95.5);
+    expect(r.booking?.id).toBe('b');
   });
 });
 

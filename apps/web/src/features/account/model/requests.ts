@@ -13,7 +13,8 @@ export interface MyRequest {
   hasUnpricedServices: boolean;
   rejectionReason: string | null;
   createdAt: string;
-  booking: { scheduledAt: string; status: string; totalPrice: number | null } | null;
+  /** The visit made from an accepted request; its details are at /account/visits/{id}. */
+  booking: { id: string; scheduledAt: string; status: string; totalPrice: number | null } | null;
 }
 
 const numOrNull = (v: number | string | null | undefined) => (v == null ? null : Number(v));
@@ -33,6 +34,7 @@ export function toMyRequest(dto: BookingRequestDto): MyRequest {
     createdAt: dto.createdAt,
     booking: dto.booking
       ? {
+          id: dto.booking.id,
           scheduledAt: dto.booking.scheduledAt,
           status: dto.booking.status,
           totalPrice: numOrNull(dto.booking.totalPrice),
