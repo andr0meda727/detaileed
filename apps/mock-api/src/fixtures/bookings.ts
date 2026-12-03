@@ -74,11 +74,15 @@ function finish(booking: Booking, now: number) {
   booking.completedAt = toIso(new Date(booking.endsAt).getTime() + 10 * 60_000);
 }
 
-/** Visits of the demo customer: two recent ones to review and an older one she already reviewed. */
+/**
+ * Visits of the demo customer: two recent ones to review, an older one she already reviewed and one the studio
+ * cancelled.
+ */
 export const CUSTOMER_VISITS = {
   recent: stableId('booking:marta-recent'),
   older: stableId('booking:marta-older'),
   reviewed: stableId('booking:marta-reviewed'),
+  cancelled: stableId('booking:marta-cancelled'),
 };
 
 function seedCustomerVisits(studio: Studio, today: string) {
@@ -86,6 +90,7 @@ function seedCustomerVisits(studio: Studio, today: string) {
     [CUSTOMER_VISITS.recent, -6, 'WX 4821K', ['wash-premium', 'interior']],
     [CUSTOMER_VISITS.older, -20, 'WI 7753P', ['polish-1']],
     [CUSTOMER_VISITS.reviewed, -45, 'WX 4821K', ['interior', 'ozone']],
+    [CUSTOMER_VISITS.cancelled, -30, 'WI 7753P', ['wash']],
   ];
   for (const [id, offset, plate, services] of visits) {
     const start = openPeriods(studio, addDays(today, offset))[0]?.start;
@@ -102,7 +107,14 @@ function seedCustomerVisits(studio: Studio, today: string) {
       bayId: bayId('1'),
       serviceIds: services.map(serviceId),
     });
-    if (booking) finish(booking, Date.now());
+    if (!booking) continue;
+    if (id !== CUSTOMER_VISITS.cancelled) {
+      finish(booking, Date.now());
+      continue;
+    }
+    // Cancelled the day before, which frees the bay; the API stamps the cancel time in completedAt.
+    booking.status = 'cancelled';
+    booking.completedAt = toIso(start - 86_400_000);
   }
 }
 
