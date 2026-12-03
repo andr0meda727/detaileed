@@ -30,7 +30,7 @@ vi.mock('@/features/account/api/me', () => ({
           ...base,
           id: 'r2',
           status: 'Accepted',
-          booking: { scheduledAt: '2026-11-21T09:00:00Z', status: 'Utworzona', totalPrice: 360 },
+          booking: { id: 'b2', scheduledAt: '2026-11-21T09:00:00Z', status: 'Utworzona', totalPrice: 360 },
         },
         { ...base, id: 'r3', status: 'Rejected', rejectionReason: 'Brak terminów' },
       ],
@@ -51,6 +51,9 @@ describe('MyRequestsView', () => {
     expect(screen.getByText('Czeka na odpowiedź')).toBeInTheDocument();
     expect(screen.getByText(/Termin: .*10:00 · 360,00 zł/)).toBeInTheDocument();
     expect(screen.getByText('Studio: Brak terminów')).toBeInTheDocument();
+    const visitLinks = screen.getAllByRole('link', { name: 'Szczegóły wizyty' });
+    expect(visitLinks).toHaveLength(1);
+    expect(visitLinks[0]).toHaveAttribute('href', '/account/visits/b2');
 
     const buttons = screen.getAllByRole('button', { name: 'Wycofaj zapytanie' });
     expect(buttons).toHaveLength(1);
