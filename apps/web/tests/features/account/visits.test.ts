@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError, type MyBookingDto } from '@detaileed/api-client';
 import { isVisitNotFound } from '@/features/account/api/me';
-import { VISIT_STATUS, toMyVisit, visitCarName, visitDurationLabel } from '@/features/account/model/visits';
+import {
+  VISIT_STATUS,
+  toMyVisit,
+  visitCarName,
+  visitDay,
+  visitDurationLabel,
+  visitHours,
+} from '@/features/account/model/visits';
 
 const dto: MyBookingDto = {
   id: 'b1',
@@ -39,6 +46,13 @@ describe('visit labels', () => {
     expect(visitDurationLabel('2026-11-20T09:00:00Z', '2026-11-20T11:30:00Z')).toBe('2 godz. 30 min');
     expect(visitDurationLabel('2026-11-20T09:00:00Z', '2026-11-20T09:45:00Z')).toBe('45 min');
     expect(visitDurationLabel('2026-11-20T09:00:00Z', '2026-11-20T12:00:00Z')).toBe('3 godz.');
+  });
+
+  it('shows the day and hours in the studio time zone', () => {
+    // dto is in London (UTC+0 in November); the same moment in Warsaw would be 10:00.
+    expect(visitDay(dto)).toBe('pt., 20 listopada 2026');
+    expect(visitHours(dto)).toBe('09:00–11:30');
+    expect(visitHours({ ...dto, timeZone: 'Europe/Warsaw' })).toBe('10:00–12:30');
   });
 
   it('names the car by its brand and model when known', () => {

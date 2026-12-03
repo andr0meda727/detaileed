@@ -1,4 +1,5 @@
 import type { MyBookingDto, MyBookingStatus, VehicleSize } from '@detaileed/api-client';
+import { formatInZone, timeInZone } from '@detaileed/domain/studioTime';
 
 /** One of the caller's visits, with the price as a number. Times are UTC; show them in `timeZone`, the studio's. */
 export interface MyVisit {
@@ -51,3 +52,11 @@ export function visitDurationLabel(scheduledAt: string, endsAt: string): string 
 
 /** The car as the customer knows it: "Toyota Corolla", or an empty string when neither is known. */
 export const visitCarName = (vehicle: MyVisit['vehicle']) => [vehicle.brand, vehicle.model].filter(Boolean).join(' ');
+
+/** The visit's day in the studio's time zone, e.g. "pt., 20 listopada 2026". */
+export const visitDay = (visit: Pick<MyVisit, 'scheduledAt' | 'timeZone'>) =>
+  formatInZone(visit.scheduledAt, visit.timeZone, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+
+/** Start and end in the studio's time zone, e.g. "09:00–11:30". */
+export const visitHours = (visit: Pick<MyVisit, 'scheduledAt' | 'endsAt' | 'timeZone'>) =>
+  `${timeInZone(visit.scheduledAt, visit.timeZone)}–${timeInZone(visit.endsAt, visit.timeZone)}`;
