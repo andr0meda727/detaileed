@@ -15,6 +15,7 @@ import {
   cn,
 } from '@detaileed/ui';
 import { formatInZone } from '@detaileed/domain/studioTime';
+import { useServices } from '@/features/services';
 import { useStudioTimeZone } from '@/features/studios';
 import { useAccuracy, useForecast } from '@/features/inventory/api/ledger';
 import { formatQuantity } from '@/features/inventory/model/ledger';
@@ -25,6 +26,9 @@ const wrapHead = 'text-right whitespace-normal';
 
 function AccuracyCard() {
   const accuracy = useAccuracy();
+  // A material gets one row per service it is used in, so the service name tells the rows apart
+  const { data: services = [] } = useServices();
+  const serviceName = (id: string) => services.find((s) => s.id === id)?.name ?? 'Usługa nieaktywna';
   return (
     <Card className="overflow-hidden">
       <CardHeader
@@ -40,10 +44,11 @@ function AccuracyCard() {
           Brak danych: zapisuj faktyczne zużycie w zakończonych rezerwacjach, a szacunki zaczną się uczyć.
         </CardContent>
       ) : (
-        <Table aria-label="Trafność szacunków" className="min-w-[520px]" stacked>
+        <Table aria-label="Trafność szacunków" className="min-w-[640px]" stacked>
           <TableHeader>
             <TableRow>
               <TableHead>Materiał</TableHead>
+              <TableHead>Usługa</TableHead>
               <TableHead className="text-right">Wizyt</TableHead>
               <TableHead className="text-right">Współczynnik</TableHead>
               <TableHead className="text-right">Średni błąd</TableHead>
@@ -55,6 +60,7 @@ function AccuracyCard() {
                 <TableCell stack="primary" className="font-medium">
                   {a.itemName}
                 </TableCell>
+                <TableCell label="Usługa">{serviceName(a.serviceId)}</TableCell>
                 <TableCell label="Wizyt" className={num}>
                   {a.samples}
                 </TableCell>
@@ -63,7 +69,7 @@ function AccuracyCard() {
                   {!a.factorApplied && <span className="font-sans text-faint">(jeszcze nie)</span>}
                 </TableCell>
                 <TableCell label="Średni błąd" className={num}>
-                  {a.meanAbsolutePercentageError === null ? '—' : `${Math.round(a.meanAbsolutePercentageError)}%`}
+                  {a.meanAbsolutePercentageError === null ? '—' : `${Math.round(a.meanAbsolutePercentageError * 100)}%`}
                 </TableCell>
               </TableRow>
             ))}

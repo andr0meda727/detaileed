@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 
 const base = { unit: 'L', minStock: null, averageDailyUse: 0.5, plannedUse: 1, isLowStock: false };
+vi.mock('@/features/services', () => ({
+  useServices: () => ({ data: [{ id: 's', name: 'Mycie podstawowe' }] }),
+}));
 vi.mock('@/features/inventory/api/ledger', () => ({
   useForecast: () => ({
     isLoading: false,
@@ -47,7 +50,8 @@ vi.mock('@/features/inventory/api/ledger', () => ({
         factor: 1.12,
         factorApplied: true,
         samples: 5,
-        meanAbsolutePercentageError: 8.4,
+        // The API sends a fraction: 0.084 is 8.4%
+        meanAbsolutePercentageError: 0.084,
       },
     ],
   }),
@@ -69,6 +73,7 @@ describe('ForecastView', () => {
     expect(within(rows[1]).getByText('7.12.2026, 09:00').querySelector('[data-slot=dot]')).toBeNull();
     expect(screen.getByText('×1,12')).toBeInTheDocument();
     expect(screen.getByText('8%')).toBeInTheDocument();
+    expect(screen.getByText('Mycie podstawowe')).toBeInTheDocument();
   });
 
   it('labels the values for the stacked cards on phones', () => {

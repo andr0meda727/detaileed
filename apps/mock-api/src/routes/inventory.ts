@@ -128,20 +128,20 @@ function accuracy(req: MockRequest): AccuracyDto[] {
         const mape =
           samples.length === 0
             ? null
-            : (samples.reduce(
+            : samples.reduce(
                 (sum, l) => sum + Math.abs(l.actualQuantity! - l.estimatedQuantity) / l.actualQuantity!,
                 0,
-              ) /
-                samples.length) *
-              100;
+              ) / samples.length;
         return {
           serviceId: recipe.serviceId,
           itemId: line.itemId,
           itemName: state.inventory.find((i) => i.id === line.itemId)?.name ?? 'Usunięty produkt',
           factor: samples.length ? Math.round(ratio * 100) / 100 : 1,
-          factorApplied: samples.length >= 5,
+          // Like the API: the factor is used from the third corrected visit
+          factorApplied: samples.length >= 3,
           samples: samples.length,
-          meanAbsolutePercentageError: mape === null ? null : Math.round(mape * 10) / 10,
+          // A fraction, as the API sends it (0.12 is 12%)
+          meanAbsolutePercentageError: mape === null ? null : Math.round(mape * 10000) / 10000,
         };
       }),
     );
