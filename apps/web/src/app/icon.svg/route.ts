@@ -7,7 +7,7 @@ const THEME_STYLE = '<style>:root{color-scheme:light dark;color:CanvasText}</sty
 
 /** The favicon: the logo mark in the text colour of the browser's theme. */
 export function GET() {
-  const svg = logoMarkSvg('currentColor').replace('<mask', `${THEME_STYLE}<mask`);
+  const svg = logoMarkSvg('currentColor').replace('<g', `${THEME_STYLE}<g`);
   return new Response(svg, {
     headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=86400' },
   });

@@ -11,31 +11,24 @@ describe('Logo', () => {
     expect(logo.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('draws the mark in currentColor with the "d" cut out', () => {
+  it('draws the mark as strokes in currentColor', () => {
     const { container } = render(<Logo variant="mark" size={32} />);
     const svg = screen.getByRole('img', { name: 'Detaileed' });
     expect(svg).toHaveAttribute('width', '32');
-    const fill = container.querySelector('svg > rect');
-    expect(fill).toHaveAttribute('fill', 'currentColor');
-    const maskId = container.querySelector('mask')?.id;
-    expect(fill).toHaveAttribute('mask', `url(#${maskId})`);
+    expect(container.querySelector('svg > g')).toHaveAttribute('stroke', 'currentColor');
+    expect(container.querySelectorAll('path')).toHaveLength(2);
   });
 
-  it('gives each mark its own mask id', () => {
-    const { container } = render(
-      <>
-        <LogoMark />
-        <LogoMark />
-      </>,
-    );
-    const ids = [...container.querySelectorAll('mask')].map((m) => m.id);
-    expect(new Set(ids).size).toBe(2);
+  it('leaves out the innermost turn on a small mark', () => {
+    const { container } = render(<LogoMark size={16} />);
+    expect(container.querySelector('circle')).not.toBeNull();
+    expect(container.querySelectorAll('path')).toHaveLength(1);
   });
 
   it('exports the mark as a standalone svg for favicons', () => {
     const svg = logoMarkSvg('currentColor');
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-    expect(svg).toContain('fill="currentColor"');
+    expect(svg).toContain('stroke="currentColor"');
     expect(new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('parsererror')).toBeNull();
   });
 });
