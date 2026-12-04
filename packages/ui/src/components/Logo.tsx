@@ -1,8 +1,7 @@
 'use client';
 
-import { useId } from 'react';
 import { cn } from '../lib/cn';
-import { MARK_SHAPES } from './logoMark';
+import { MARK_DETAIL_MIN_SIZE, MARK_SHAPES } from './logoMark';
 
 export interface LogoMarkProps {
   /** Width and height in px (default 24). */
@@ -12,10 +11,9 @@ export interface LogoMarkProps {
   className?: string;
 }
 
-/** The mark alone: a rounded square in `currentColor` with the "d" cut out. */
+/** The mark alone: a polishing pad (a ring with a spiral) drawn in `currentColor`. */
 export function LogoMark({ size = 24, title, className }: LogoMarkProps) {
-  const maskId = `${useId()}-d`;
-  const { ring, stem } = MARK_SHAPES;
+  const { strokeWidth, ring, spiral, core } = MARK_SHAPES;
   return (
     <svg
       viewBox="0 0 24 24"
@@ -24,12 +22,11 @@ export function LogoMark({ size = 24, title, className }: LogoMarkProps) {
       className={cn('shrink-0', className)}
       {...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true })}
     >
-      <mask id={maskId}>
-        <rect width="24" height="24" fill="white" />
-        <circle cx={ring.cx} cy={ring.cy} r={ring.r} fill="none" stroke="black" strokeWidth={ring.strokeWidth} />
-        <rect x={stem.x} y={stem.y} width={stem.width} height={stem.height} rx={stem.rx} fill="black" />
-      </mask>
-      <rect width="24" height="24" rx="6" fill="currentColor" mask={`url(#${maskId})`} />
+      <g fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round">
+        <circle cx={ring.cx} cy={ring.cy} r={ring.r} />
+        <path d={spiral} />
+        {size >= MARK_DETAIL_MIN_SIZE && <path d={core} />}
+      </g>
     </svg>
   );
 }
