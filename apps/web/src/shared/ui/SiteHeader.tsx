@@ -12,7 +12,7 @@ export function SiteHeader({ accountSlot }: { accountSlot?: React.ReactNode }) {
       <div className="mx-auto flex h-14 w-full max-w-[1160px] items-center gap-6 px-4 sm:px-6">
         <Link
           href="/"
-          className="shrink-0 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="flex shrink-0 items-center rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Logo size={22} />
         </Link>
