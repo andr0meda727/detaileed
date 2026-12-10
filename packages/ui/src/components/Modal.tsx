@@ -90,7 +90,7 @@ export function Modal({
               </Dialog.Close>
             )}
           </div>
-          <div className="flex-1 overflow-y-auto px-5 py-5">{children}</div>
+          <div className="min-h-0 flex-auto overflow-y-auto px-5 py-5">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
