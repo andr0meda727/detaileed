@@ -19,7 +19,7 @@ export function LandingNav() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
       <nav aria-label="Główna" className={cn(column, 'flex h-14 items-center gap-6')}>
-        <Link href="/for-studios" className={cn('shrink-0 rounded-md text-foreground', focusLink)}>
+        <Link href="/for-studios" className={cn('flex shrink-0 items-center rounded-md text-foreground', focusLink)}>
           <Logo size={22} />
         </Link>
         <ul className="flex items-center gap-1 max-md:hidden">
