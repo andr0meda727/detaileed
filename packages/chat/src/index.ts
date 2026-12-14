@@ -24,3 +24,6 @@ export {
   useUnreadCount,
 } from './api/queries';
 export { useChatLive } from './api/live';
+export { ChatInbox, type ChatInboxProps } from './components/ChatInbox';
+export { ChatThread, type ChatThreadProps } from './components/ChatThread';
+export { UnreadBadge } from './components/UnreadBadge';
