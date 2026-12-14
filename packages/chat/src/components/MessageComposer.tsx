@@ -60,7 +60,8 @@ export function MessageComposer({ onSend, label }: MessageComposerProps) {
             fit(e.target);
           }}
           onKeyDown={onKeyDown}
-          error={tooLong ? `Wiadomość może mieć najwyżej ${MAX_MESSAGE_LENGTH} znaków.` : undefined}
+          // Only while too long: an `error` prop, even undefined, reserves a line under the field and lifts it off the button.
+          {...(tooLong && { error: `Wiadomość może mieć najwyżej ${MAX_MESSAGE_LENGTH} znaków.` })}
           className="min-h-9 resize-none py-1.5"
         />
         {length >= COUNTER_FROM && !tooLong && (
