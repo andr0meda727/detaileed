@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { CalendarCheck, ChevronRight, Clock, Inbox } from 'lucide-react';
+import { CalendarCheck, ChevronRight, Clock, Inbox, MessagesSquare } from 'lucide-react';
 import { Alert, Badge, Button, EmptyState, LicensePlate, Pagination, Skeleton, useToast } from '@detaileed/ui';
 import { formatPln } from '@detaileed/domain/money';
 import { DEFAULT_TIME_ZONE, formatInZone } from '@detaileed/domain/studioTime';
 import { vehicleSizeLabel } from '@detaileed/domain/vehicleSize';
+import { writeToStudioPath } from '@/features/chat';
 import { useMyRequests, useWithdrawRequest } from '@/features/account/api/me';
 import { MY_REQUEST_STATUS, type MyRequest } from '@/features/account/model/requests';
 
@@ -67,18 +68,19 @@ function RequestItem({ request }: { request: MyRequest }) {
           Studio: {request.rejectionReason}
         </p>
       )}
-      {request.booking && (
-        <div className="flex justify-end border-t border-border pt-3">
+      <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
+        <Button asChild variant="ghost" size="sm" icon={MessagesSquare}>
+          <Link href={writeToStudioPath(request.studioId)}>Napisz do studia</Link>
+        </Button>
+        {request.booking && (
           <Button asChild variant="secondary" size="sm">
             <Link href={`/account/visits/${request.booking.id}`}>
               Szczegóły wizyty
               <ChevronRight size={16} strokeWidth={1.75} aria-hidden />
             </Link>
           </Button>
-        </div>
-      )}
-      {request.status === 'Pending' && (
-        <div className="flex justify-end border-t border-border pt-3">
+        )}
+        {request.status === 'Pending' && (
           <Button
             variant="secondary"
             size="sm"
@@ -87,8 +89,8 @@ function RequestItem({ request }: { request: MyRequest }) {
           >
             Wycofaj zapytanie
           </Button>
-        </div>
-      )}
+        )}
+      </div>
     </li>
   );
 }

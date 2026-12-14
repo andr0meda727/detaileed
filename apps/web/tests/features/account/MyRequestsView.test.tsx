@@ -54,6 +54,10 @@ describe('MyRequestsView', () => {
     const visitLinks = screen.getAllByRole('link', { name: 'Szczegóły wizyty' });
     expect(visitLinks).toHaveLength(1);
     expect(visitLinks[0]).toHaveAttribute('href', '/account/visits/b2');
+    // Every request can lead to the conversation with its studio.
+    const writeLinks = screen.getAllByRole('link', { name: 'Napisz do studia' });
+    expect(writeLinks).toHaveLength(3);
+    expect(writeLinks[0]).toHaveAttribute('href', '/account/messages?studio=s1');
 
     const buttons = screen.getAllByRole('button', { name: 'Wycofaj zapytanie' });
     expect(buttons).toHaveLength(1);
