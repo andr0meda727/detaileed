@@ -127,14 +127,19 @@ describe('chat', () => {
     expect(unknown.body.code).toBe('CHAT_STUDIO_NOT_AVAILABLE');
   });
 
-  it('lets staff write first only to a customer account that sent a request', async () => {
+  it('lets staff write first to the account behind one of their requests', async () => {
     const { body } = await studioCall<PagedResponseOfBookingRequestDto>('GET', '/api/booking-requests?PageSize=100');
     const fromMarta = body.items.find((r) => r.customerName === 'Marta Zielińska')!;
-    const fromGuest = body.items.find((r) => r.customerName !== 'Marta Zielińska')!;
+    const fromOther = body.items.find((r) => r.customerName !== 'Marta Zielińska')!;
     const opened = await studioCall<ConversationDto>('POST', '/api/conversations', { bookingRequestId: fromMarta.id });
     expect(opened.body.customerName).toBe('Marta Zielińska');
     expect((await studioInbox())[0].id).toBe(opened.body.id);
-    const guest = await studioCall<{ code: string }>('POST', '/api/conversations', { bookingRequestId: fromGuest.id });
-    expect(guest.body.code).toBe('CHAT_NO_CONTACT');
+    const other = await studioCall<ConversationDto>('POST', '/api/conversations', { bookingRequestId: fromOther.id });
+    expect(other.body.customerName).toBe(fromOther.customerName);
+    expect(other.body.id).not.toBe(opened.body.id);
+    const unknown = await studioCall<{ code: string }>('POST', '/api/conversations', {
+      bookingRequestId: '00000000-0000-4000-8000-000000000000',
+    });
+    expect(unknown.body.code).toBe('CHAT_NO_CONTACT');
   });
 });
