@@ -4,6 +4,7 @@ export type StudioPath =
   | '/s/$studioId'
   | '/s/$studioId/tasks'
   | '/s/$studioId/requests'
+  | '/s/$studioId/messages'
   | '/s/$studioId/board'
   | '/s/$studioId/clients'
   | '/s/$studioId/team'
@@ -18,6 +19,8 @@ export interface NavItem {
   label: string;
   /** A count shown next to the label (e.g. pending requests); hidden when 0. */
   badge?: number;
+  /** What the count counts, for screen readers ("oczekujących" by default). */
+  badgeLabel?: string;
 }
 
 /** Classes of a sidebar row (nav links, the user menu button): 36px, muted text, `muted` fill when hovered. */

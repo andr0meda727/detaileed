@@ -21,6 +21,7 @@ import { Route as SignedInSStudioIdArchivedRouteImport } from './routes/_signed-
 import { Route as SignedInSStudioIdBoardRouteImport } from './routes/_signed-in/s/$studioId/board'
 import { Route as SignedInSStudioIdClientsRouteImport } from './routes/_signed-in/s/$studioId/clients'
 import { Route as SignedInSStudioIdInventoryRouteImport } from './routes/_signed-in/s/$studioId/inventory'
+import { Route as SignedInSStudioIdMessagesRouteImport } from './routes/_signed-in/s/$studioId/messages'
 import { Route as SignedInSStudioIdReportsRouteImport } from './routes/_signed-in/s/$studioId/reports'
 import { Route as SignedInSStudioIdRequestsRouteImport } from './routes/_signed-in/s/$studioId/requests'
 import { Route as SignedInSStudioIdTasksRouteImport } from './routes/_signed-in/s/$studioId/tasks'
@@ -90,6 +91,12 @@ const SignedInSStudioIdInventoryRoute =
     path: '/inventory',
     getParentRoute: () => SignedInSStudioIdRouteRoute,
   } as any)
+const SignedInSStudioIdMessagesRoute =
+  SignedInSStudioIdMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => SignedInSStudioIdRouteRoute,
+  } as any)
 const SignedInSStudioIdReportsRoute =
   SignedInSStudioIdReportsRouteImport.update({
     id: '/reports',
@@ -136,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/s/$studioId/board': typeof SignedInSStudioIdBoardRoute
   '/s/$studioId/clients': typeof SignedInSStudioIdClientsRoute
   '/s/$studioId/inventory': typeof SignedInSStudioIdInventoryRoute
+  '/s/$studioId/messages': typeof SignedInSStudioIdMessagesRoute
   '/s/$studioId/reports': typeof SignedInSStudioIdReportsRoute
   '/s/$studioId/requests': typeof SignedInSStudioIdRequestsRoute
   '/s/$studioId/tasks': typeof SignedInSStudioIdTasksRoute
@@ -154,6 +162,7 @@ export interface FileRoutesByTo {
   '/s/$studioId/board': typeof SignedInSStudioIdBoardRoute
   '/s/$studioId/clients': typeof SignedInSStudioIdClientsRoute
   '/s/$studioId/inventory': typeof SignedInSStudioIdInventoryRoute
+  '/s/$studioId/messages': typeof SignedInSStudioIdMessagesRoute
   '/s/$studioId/reports': typeof SignedInSStudioIdReportsRoute
   '/s/$studioId/requests': typeof SignedInSStudioIdRequestsRoute
   '/s/$studioId/tasks': typeof SignedInSStudioIdTasksRoute
@@ -175,6 +184,7 @@ export interface FileRoutesById {
   '/_signed-in/s/$studioId/board': typeof SignedInSStudioIdBoardRoute
   '/_signed-in/s/$studioId/clients': typeof SignedInSStudioIdClientsRoute
   '/_signed-in/s/$studioId/inventory': typeof SignedInSStudioIdInventoryRoute
+  '/_signed-in/s/$studioId/messages': typeof SignedInSStudioIdMessagesRoute
   '/_signed-in/s/$studioId/reports': typeof SignedInSStudioIdReportsRoute
   '/_signed-in/s/$studioId/requests': typeof SignedInSStudioIdRequestsRoute
   '/_signed-in/s/$studioId/tasks': typeof SignedInSStudioIdTasksRoute
@@ -196,6 +206,7 @@ export interface FileRouteTypes {
     | '/s/$studioId/board'
     | '/s/$studioId/clients'
     | '/s/$studioId/inventory'
+    | '/s/$studioId/messages'
     | '/s/$studioId/reports'
     | '/s/$studioId/requests'
     | '/s/$studioId/tasks'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/s/$studioId/board'
     | '/s/$studioId/clients'
     | '/s/$studioId/inventory'
+    | '/s/$studioId/messages'
     | '/s/$studioId/reports'
     | '/s/$studioId/requests'
     | '/s/$studioId/tasks'
@@ -234,6 +246,7 @@ export interface FileRouteTypes {
     | '/_signed-in/s/$studioId/board'
     | '/_signed-in/s/$studioId/clients'
     | '/_signed-in/s/$studioId/inventory'
+    | '/_signed-in/s/$studioId/messages'
     | '/_signed-in/s/$studioId/reports'
     | '/_signed-in/s/$studioId/requests'
     | '/_signed-in/s/$studioId/tasks'
@@ -336,6 +349,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInSStudioIdInventoryRouteImport
       parentRoute: typeof SignedInSStudioIdRouteRoute
     }
+    '/_signed-in/s/$studioId/messages': {
+      id: '/_signed-in/s/$studioId/messages'
+      path: '/messages'
+      fullPath: '/s/$studioId/messages'
+      preLoaderRoute: typeof SignedInSStudioIdMessagesRouteImport
+      parentRoute: typeof SignedInSStudioIdRouteRoute
+    }
     '/_signed-in/s/$studioId/reports': {
       id: '/_signed-in/s/$studioId/reports'
       path: '/reports'
@@ -386,6 +406,7 @@ interface SignedInSStudioIdRouteRouteChildren {
   SignedInSStudioIdBoardRoute: typeof SignedInSStudioIdBoardRoute
   SignedInSStudioIdClientsRoute: typeof SignedInSStudioIdClientsRoute
   SignedInSStudioIdInventoryRoute: typeof SignedInSStudioIdInventoryRoute
+  SignedInSStudioIdMessagesRoute: typeof SignedInSStudioIdMessagesRoute
   SignedInSStudioIdReportsRoute: typeof SignedInSStudioIdReportsRoute
   SignedInSStudioIdRequestsRoute: typeof SignedInSStudioIdRequestsRoute
   SignedInSStudioIdTasksRoute: typeof SignedInSStudioIdTasksRoute
@@ -401,6 +422,7 @@ const SignedInSStudioIdRouteRouteChildren: SignedInSStudioIdRouteRouteChildren =
     SignedInSStudioIdBoardRoute: SignedInSStudioIdBoardRoute,
     SignedInSStudioIdClientsRoute: SignedInSStudioIdClientsRoute,
     SignedInSStudioIdInventoryRoute: SignedInSStudioIdInventoryRoute,
+    SignedInSStudioIdMessagesRoute: SignedInSStudioIdMessagesRoute,
     SignedInSStudioIdReportsRoute: SignedInSStudioIdReportsRoute,
     SignedInSStudioIdRequestsRoute: SignedInSStudioIdRequestsRoute,
     SignedInSStudioIdTasksRoute: SignedInSStudioIdTasksRoute,
