@@ -1,4 +1,5 @@
 import type {
+  ChatSide,
   DayOfWeek,
   OnlineRequestStatus,
   ServiceCategory,
@@ -231,4 +232,31 @@ export interface GarageVehicle {
   brand: string | null;
   model: string | null;
   size: VehicleSize;
+}
+
+/** A chat between a studio and a customer account (one per pair), with each side's read state. */
+export interface ChatConversation {
+  id: string;
+  studioId: string;
+  customerUserId: string;
+  /** Copies of the names from when the conversation started, as the API keeps them. */
+  studioName: string;
+  customerName: string;
+  createdAt: string;
+  /** Null until the first message: such a conversation isn't listed yet. */
+  lastMessageAt: string | null;
+  lastMessagePreview: string | null;
+  /** Each side has read everything sent up to this moment (always the time of a message). */
+  customerReadUpTo: string | null;
+  studioReadUpTo: string | null;
+}
+
+/** One message of a conversation; `clientMessageId` is the sender app's id, so a retried send isn't saved twice. */
+export interface ChatMessage {
+  id: string;
+  conversationId: string;
+  side: ChatSide;
+  body: string;
+  sentAt: string;
+  clientMessageId: string;
 }

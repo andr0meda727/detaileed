@@ -3,6 +3,8 @@ import { today } from '../store/time.ts';
 import type {
   Bay,
   Booking,
+  ChatConversation,
+  ChatMessage,
   Client,
   Consumption,
   CustomerProfile,
@@ -24,6 +26,7 @@ import type {
 } from '../store/types.ts';
 import { seedUsers } from './accounts.ts';
 import { seedBookings } from './bookings.ts';
+import { seedChat } from './chat.ts';
 import { seedCustomers } from './customers.ts';
 import { seedInventoryCategories, seedInventoryItems, seedLedger, seedRecipes } from './inventory.ts';
 import { seedPartners, seedReviews } from './marketplace.ts';
@@ -56,6 +59,8 @@ export interface MockState {
   onlineRequests: OnlineRequest[];
   profiles: CustomerProfile[];
   garage: GarageVehicle[];
+  conversations: ChatConversation[];
+  messages: ChatMessage[];
 }
 
 /** The fixed sample data. */
@@ -64,6 +69,7 @@ export function seed(): MockState {
   const { clients, vehicles } = seedClients();
   const partners = seedPartners(day);
   const customers = seedCustomers();
+  const chat = seedChat(day);
   return {
     today: day,
     users: seedUsers(day),
@@ -87,6 +93,8 @@ export function seed(): MockState {
     onlineRequests: [],
     profiles: customers.profiles,
     garage: customers.garage,
+    conversations: chat.conversations,
+    messages: chat.messages,
   };
 }
 

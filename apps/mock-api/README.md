@@ -41,7 +41,8 @@ would email (password reset, confirmation, team invitations) are printed in the 
   generated models. The API checks the token and `X-Studio-Id` like the real one, and errors are ProblemDetails with
   the `code`s the apps turn into messages (`BAY_TAKEN`, `LISTING_NOT_FOUND`, `CUSTOMER_GARAGE_FULL`, …).
   A customer's visits (`/api/me/bookings`) are the bookings of the studios' clients linked to their account. The
-  chat (`/api/conversations`, `/api/me/conversations`) is a stub: no conversations, nothing unread.
+  chat (`/api/conversations`, `/api/me/conversations`) keeps conversations and read state like the API: Auto Spa
+  Mokotów has three (two unread messages from a new customer), the demo customer two (the studio's last answer unread).
 - CORS for any `http://localhost:*` origin.
 
 The data is in Europe/Warsaw and dated from today: about eight weeks of past visits and three weeks ahead, so today's
