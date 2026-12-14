@@ -36,6 +36,11 @@ vi.mock('@/features/booking-requests/api/requests', () => ({
   useRejectRequest: () => ({ mutate: reject, isPending: false }),
 }));
 
+// Opening a conversation needs the router and the studio; WriteToCustomerButton.test covers it.
+vi.mock('@/features/booking-requests/components/WriteToCustomerButton', () => ({
+  WriteToCustomerButton: () => <button type="button">Napisz do klienta</button>,
+}));
+
 const { RequestDetailsModal } = await import('@/features/booking-requests/components/RequestDetailsModal');
 
 const request: BookingRequest = {
