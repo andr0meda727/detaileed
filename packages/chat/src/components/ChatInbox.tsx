@@ -40,7 +40,7 @@ export function ChatInbox({
   return (
     <div
       className={cn(
-        'grid min-h-0 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-lg border border-border bg-surface',
+        'grid min-h-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-lg border border-border bg-surface',
         'md:grid-cols-[280px_minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)]',
         className,
       )}
