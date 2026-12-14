@@ -2,12 +2,16 @@ import { MapPin, Phone, Star } from 'lucide-react';
 import { Badge } from '@detaileed/ui';
 import { serviceCategoryLabel } from '@detaileed/domain/serviceCategory';
 import type { PublicListing } from '@detaileed/domain/listing';
+import { WriteToStudioButton } from '@/features/studio/components/WriteToStudioButton';
 
-/** Name, address, phone, rating and the kinds of work the studio does. */
+/** Name, address, phone, rating and the kinds of work the studio does, and a way to write to the studio. */
 export function StudioHeader({ listing }: { listing: PublicListing }) {
   return (
     <header className="flex flex-col gap-3 border-b border-border pb-7">
-      <h1 className="text-4xl font-semibold tracking-tight text-foreground">{listing.name}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="text-4xl font-semibold tracking-tight text-foreground">{listing.name}</h1>
+        <WriteToStudioButton studioId={listing.studioId} />
+      </div>
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
         <span className="flex items-center gap-1.5">
           <MapPin className="size-4 shrink-0" strokeWidth={1.75} aria-hidden /> {listing.address}, {listing.city}
