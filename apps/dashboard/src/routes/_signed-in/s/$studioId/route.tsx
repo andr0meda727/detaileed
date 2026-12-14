@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Outlet, createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { activateStudio, forgetActiveStudio, StudioScope, studiosQueryOptions } from '@/features/studios';
+import { useStudioChatLive } from '@/features/chat';
 import { TopBar } from '@/app/layout/TopBar';
 import { Sidebar } from '@/app/layout/Sidebar';
 import { supabase } from '@/shared/lib/supabase';
@@ -27,6 +28,7 @@ function StudioLayout() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  useStudioChatLive(studio.studioId);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
