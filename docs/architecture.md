@@ -9,6 +9,7 @@ apps/web/           customer site (Next.js App Router) on detaileed.com
 packages/ui/        design system: theme tokens and generic components (@detaileed/ui)
 packages/domain/    pure TypeScript shared by both apps: time zones, labels, money, API errors, listing model
 packages/api-client/ fetch layer and React Query hooks generated from the backend's OpenAPI spec
+packages/chat/      the customer–studio chat both apps render (@detaileed/chat): hooks, live updates, inbox UI
 packages/config/    shared TypeScript, ESLint and Prettier config
 docs/               this file, the re-architecture plan, the manual regression checklist
 ```
@@ -151,6 +152,24 @@ src/
 
 A new generic component goes in `components/` (or a folder of its own when it comes with hooks or context, like
 `toast/`), is exported from `index.ts` and gets a test.
+
+## packages/chat
+
+The chat is one package because both apps show the same inbox, only from opposite sides: `ChatSide` (`'Customer'` or
+`'Studio'`) picks the endpoints (`/api/me/conversations` or `/api/conversations`) and the query keys
+(`chatKeys`). Each app wraps it in a `features/chat` slice: the dashboard's `/s/$studioId/messages` and the
+site's `/account/messages` render `ChatInbox`, with the open conversation in `?conversation=`.
+
+- Writes go over REST (send, mark read, open); every hook sets `skipGlobalError` and the thread shows the error. A
+  message is sent with a `clientMessageId`, so a retry never doubles it; unsent ones stay in the thread with
+  "Ponów" and "Usuń".
+- `useChatLive(side)` keeps one SignalR connection (`@microsoft/signalr` through `createHubConnection` in
+  `@detaileed/api-client`, the token as `?access_token=`) and writes `MessageReceived` and `ConversationRead`
+  into the caches. Mount it once, above the badge: the dashboard's studio layout (which also calls `WatchStudio`)
+  and the site's account menu. After a reconnect it refetches everything, because events sent meanwhile are lost.
+- The thread marks messages read only while the tab is visible, by message id (never a client time).
+- The Vite dev server proxies `/hubs` with WebSockets; the mock API's hub (`apps/mock-api/src/hub`) speaks only
+  long polling, which the client falls back to.
 
 ## Tests
 
