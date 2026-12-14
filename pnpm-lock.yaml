@@ -166,6 +166,9 @@ importers:
       '@detaileed/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@detaileed/chat':
+        specifier: workspace:*
+        version: link:../../packages/chat
       '@detaileed/domain':
         specifier: workspace:*
         version: link:../../packages/domain

@@ -1,8 +1,9 @@
 @import 'tailwindcss';
 @import '@detaileed/ui/theme.css';
 
-/* Classes used by the ui package's components. */
+/* Classes used by the ui and chat packages' components. */
 @source '../../../../packages/ui/src';
+@source '../../../../packages/chat/src';
 
 /* next/font provides the font families as variables (see layout.tsx); the theme's font stacks start with them. */
 @theme inline {

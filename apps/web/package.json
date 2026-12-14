@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@detaileed/api-client": "workspace:*",
+    "@detaileed/chat": "workspace:*",
     "@detaileed/domain": "workspace:*",
     "@detaileed/ui": "workspace:*",
     "@hookform/resolvers": "^5.2.2",
