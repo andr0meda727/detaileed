@@ -97,7 +97,9 @@ export function useChatLive(side: ChatSide, { studioId, enabled = true }: ChatLi
     connection.onclose(() => {
       if (!stopped) restart(1);
     });
-    void start(0);
+    // Started on the next tick: an effect that is torn down at once (React's StrictMode in development) then never
+    // opens a connection only to stop it mid-negotiation.
+    retry = setTimeout(() => void start(0), 0);
 
     return () => {
       stopped = true;
