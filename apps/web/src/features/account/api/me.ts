@@ -21,8 +21,10 @@ import {
   type SubmitBookingRequest,
   type SubmitReviewRequest,
 } from '@detaileed/api-client';
+import { getSupabase } from '@/shared/lib/supabase/client';
 import { toMyRequest } from '@/features/account/model/requests';
 import { toMyVisit } from '@/features/account/model/visits';
+import { signUpName } from '@/features/account/model/profile';
 
 const profileKey = ['/api/me/profile'];
 const vehiclesKey = ['/api/me/vehicles'];
@@ -42,6 +44,18 @@ export function useProfile() {
         throw err;
       }
     },
+  });
+}
+
+/** The name given at sign-up, to fill in the contact details before the first save (the profile starts empty). */
+export function useSignUpName() {
+  return useQuery({
+    queryKey: ['sign-up-name'],
+    queryFn: async () => {
+      const { data } = await getSupabase().auth.getSession();
+      return signUpName(data.session?.user.user_metadata);
+    },
+    staleTime: Infinity,
   });
 }
 

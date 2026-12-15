@@ -3,6 +3,7 @@ import { ApiError } from '@detaileed/api-client';
 import { carSchema, profileSchema, toCarRequest } from '@/features/account/model/schemas';
 import { toMyRequest } from '@/features/account/model/requests';
 import { garageErrorMessage } from '@/features/account/model/errors';
+import { signUpName } from '@/features/account/model/profile';
 
 describe('profile and car rules', () => {
   it('validates the phone like the backend', () => {
@@ -19,6 +20,15 @@ describe('profile and car rules', () => {
       model: null,
       size: 'Large',
     });
+  });
+});
+
+describe('signUpName', () => {
+  it('joins the first and last name from the account metadata', () => {
+    expect(signUpName({ first_name: ' Anna ', last_name: 'Nowak' })).toBe('Anna Nowak');
+    expect(signUpName({ first_name: 'Anna' })).toBe('Anna');
+    expect(signUpName({ first_name: 1, last_name: null })).toBe('');
+    expect(signUpName(undefined)).toBe('');
   });
 });
 
