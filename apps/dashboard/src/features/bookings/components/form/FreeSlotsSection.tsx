@@ -35,6 +35,10 @@ export function FreeSlotsSection(props: FreeSlotsSectionProps) {
     ...bays.filter((b) => b.isActive).map((b) => ({ value: b.id, label: b.name })),
   ];
   const slots = availability.data?.slots ?? [];
+  // The form builds the picked start with toISOString() ("…:00.000Z") while the API may send "…:00Z" or an
+  // offset, so slots are matched by instant, not by string.
+  const pickedMs = pickedStart ? Date.parse(pickedStart) : NaN;
+  const pickedSlot = slots.find((s) => Date.parse(s.start) === pickedMs);
   const pickSlot = (start: string) => {
     const slot = slots.find((s) => s.start === start);
     if (slot) onPickSlot({ start: slot.start, bayId: slot.suggestedBayId });
@@ -62,7 +66,7 @@ export function FreeSlotsSection(props: FreeSlotsSectionProps) {
                 value: slot.start,
                 label: `${timeInZone(slot.start, timeZone)} · ${slot.suggestedBayName}`,
               }))}
-              value={slots.some((s) => s.start === pickedStart) ? (pickedStart ?? '') : ''}
+              value={pickedSlot?.start ?? ''}
               onValueChange={pickSlot}
             />
           </div>

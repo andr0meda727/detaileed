@@ -6,10 +6,12 @@ import type { BookingFormValues } from '@/features/bookings/model/schemas';
 interface BookingScheduleSectionProps {
   control: Control<BookingFormValues>;
   errors: FieldErrors<BookingFormValues>;
+  /** Shown under the price, e.g. when some picked services have no price for the car. */
+  priceHint?: string;
 }
 
-/** Price and date/time of the booking. `scheduledAt` is one `YYYY-MM-DDTHH:mm` value split into two inputs. */
-export function BookingScheduleSection({ control, errors }: BookingScheduleSectionProps) {
+/** Price (prefilled from the price list by the form) and date/time of the booking. `scheduledAt` is one `YYYY-MM-DDTHH:mm` value split into two inputs. */
+export function BookingScheduleSection({ control, errors, priceHint }: BookingScheduleSectionProps) {
   return (
     <FormSection icon={Calendar} title="Termin i cena">
       <div className="grid gap-4 p-5 sm:grid-cols-3">
@@ -22,6 +24,7 @@ export function BookingScheduleSection({ control, errors }: BookingScheduleSecti
               label="Cena netto"
               inputMode="decimal"
               error={errors.priceInput?.message}
+              hint={priceHint}
               rightIcon={<span className="text-xs">zł</span>}
               className="font-mono tabular-nums"
             />

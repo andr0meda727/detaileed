@@ -3,7 +3,11 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Save } from 'lucide-react';
 import { Button, Modal, useToast } from '@detaileed/ui';
+import type { VehicleSize } from '@detaileed/api-client';
+import { formatPln } from '@detaileed/domain/money';
 import { ClientVehiclePicker, type ClientVehicleMatch } from '@/features/clients';
+import { useServices } from '@/features/services';
+import { estimatePrice } from '@/features/bookings/model/estimatePrice';
 import { bookingFormSchema, type BookingFormValues } from '@/features/bookings/model/schemas';
 import { useCreateBooking } from '@/features/bookings/api/bookings';
 import { buildBookingCreateDto } from '@/features/bookings/model/buildBookingCreateDto';
@@ -30,11 +34,13 @@ function CreateBookingForm({ isOpen, onClose, onSuccess }: CreateBookingModalPro
   const createBooking = useCreateBooking();
   const timeZone = useStudioTimeZone();
   const [selectedVehicle, setSelectedVehicle] = useState<ClientVehicleMatch | null>(null);
+  const { data: services = [] } = useServices();
 
   const {
     control,
     handleSubmit,
     setValue,
+    getFieldState,
     formState: { errors, isSubmitting },
   } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
@@ -51,6 +57,19 @@ function CreateBookingForm({ isOpen, onClose, onSuccess }: CreateBookingModalPro
 
   const [serviceIds, scheduledAt, bayId] = useWatch({ control, name: ['serviceIds', 'scheduledAt', 'bayId'] });
   const [date, time] = scheduledAt.split('T');
+  const size: VehicleSize = selectedVehicle?.vehicle.size ?? 'Medium';
+  const estimate = estimatePrice(services, serviceIds, size);
+
+  // Fills the price from the price list until someone types their own (then the field is dirty and stays).
+  const suggestPrice = (ids: string[], forSize: VehicleSize) => {
+    if (getFieldState('priceInput').isDirty) return;
+    setValue('priceInput', formatPln(estimatePrice(services, ids, forSize).total), { shouldValidate: true });
+  };
+
+  const changeServices = (ids: string[]) => {
+    setValue('serviceIds', ids, { shouldValidate: true });
+    suggestPrice(ids, size);
+  };
   const pickedStart = date && time ? zonedToUtc(date, time, timeZone) : null;
 
   const pickSlot = (slot: { start: string; bayId: string }) => {
@@ -64,6 +83,7 @@ function CreateBookingForm({ isOpen, onClose, onSuccess }: CreateBookingModalPro
     setSelectedVehicle(match);
     setValue('clientId', match.client.id, { shouldValidate: true });
     setValue('vehicleId', match.vehicle.id, { shouldValidate: true });
+    suggestPrice(serviceIds, match.vehicle.size);
   };
 
   const onSubmit = async (data: BookingFormValues) => {
@@ -95,18 +115,22 @@ function CreateBookingForm({ isOpen, onClose, onSuccess }: CreateBookingModalPro
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
         <ClientVehiclePicker value={selectedVehicle} onChange={handlePickVehicle} error={errors.vehicleId?.message} />
 
-        <BookingServicesSection
-          value={serviceIds}
-          onChange={(ids) => setValue('serviceIds', ids, { shouldValidate: true })}
-          error={errors.serviceIds?.message}
-        />
+        <BookingServicesSection value={serviceIds} onChange={changeServices} error={errors.serviceIds?.message} />
 
-        <BookingScheduleSection control={control} errors={errors} />
+        <BookingScheduleSection
+          control={control}
+          errors={errors}
+          priceHint={
+            estimate.unpriced > 0
+              ? `Bez ceny w cenniku dla tego auta: ${estimate.unpriced} z wybranych usług`
+              : undefined
+          }
+        />
 
         <FreeSlotsSection
           date={date}
           serviceIds={serviceIds}
-          size={selectedVehicle?.vehicle.size ?? 'Medium'}
+          size={size}
           timeZone={timeZone}
           pickedStart={pickedStart}
           bayId={bayId ?? null}
