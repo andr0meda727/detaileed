@@ -61,9 +61,9 @@ describe('FreeSlotsSection', () => {
     expect(onBayChange).toHaveBeenCalledWith('b1');
   });
 
-  it('marks the picked slot', () => {
+  it('marks the picked slot, whatever form of the same moment the form passes', () => {
     render(
-      <FreeSlotsSection {...props} pickedStart="2026-11-16T09:00:00Z" onPickSlot={vi.fn()} onBayChange={vi.fn()} />,
+      <FreeSlotsSection {...props} pickedStart="2026-11-16T09:00:00.000Z" onPickSlot={vi.fn()} onBayChange={vi.fn()} />,
     );
     expect(screen.getByRole('radio', { name: '10:00 · Stanowisko 2' })).toBeChecked();
   });
