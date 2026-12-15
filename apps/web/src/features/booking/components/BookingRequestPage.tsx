@@ -4,7 +4,7 @@ import type { VehicleSize } from '@detaileed/api-client';
 import { FormSection, Skeleton } from '@detaileed/ui';
 import { UserRound } from 'lucide-react';
 import type { Listing } from '@detaileed/domain/listing';
-import { useGarage, useProfile, ProfileForm } from '@/features/account';
+import { useGarage, useProfile, useSignUpName, ProfileForm } from '@/features/account';
 import { BookingRequestForm } from '@/features/booking/components/BookingRequestForm';
 
 interface BookingRequestPageProps {
@@ -17,8 +17,10 @@ interface BookingRequestPageProps {
 export function BookingRequestPage({ listing, initialServiceIds, initialSize }: BookingRequestPageProps) {
   const profile = useProfile();
   const garage = useGarage();
+  const signUpName = useSignUpName();
 
-  if (profile.isLoading || garage.isLoading) return <Skeleton width="100%" height="320px" className="rounded-lg" />;
+  if (profile.isLoading || garage.isLoading || signUpName.isLoading)
+    return <Skeleton width="100%" height="320px" className="rounded-lg" />;
 
   if (!profile.data) {
     return (
@@ -27,7 +29,7 @@ export function BookingRequestPage({ listing, initialServiceIds, initialSize }: 
           <p className="text-sm text-muted-foreground">
             Studio użyje ich, aby potwierdzić termin. Zapiszemy je na Twoim koncie na następne zapytania.
           </p>
-          <ProfileForm profile={null} submitLabel="Zapisz i przejdź dalej" />
+          <ProfileForm profile={null} suggestedName={signUpName.data} submitLabel="Zapisz i przejdź dalej" />
         </div>
       </FormSection>
     );

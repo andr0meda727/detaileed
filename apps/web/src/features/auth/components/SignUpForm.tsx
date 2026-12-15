@@ -18,7 +18,8 @@ import { CaptchaField } from '@/features/auth/components/CaptchaField';
 import { MailSent } from '@/features/auth/components/MailSent';
 
 /**
- * Customer sign-up. First and last name go into the account's metadata, from which the backend fills the profile.
+ * Customer sign-up. First and last name go into the account's metadata, which fills the name in the contact details
+ * (account profile) until the customer saves them.
  * With email confirmation on, the link brings the person back through /auth/callback to `next`.
  */
 export function SignUpForm({ next }: { next: string }) {

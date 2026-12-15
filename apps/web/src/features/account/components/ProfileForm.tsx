@@ -10,12 +10,14 @@ import { profileSchema, type ProfileValues } from '@/features/account/model/sche
 
 interface ProfileFormProps {
   profile: ProfileDto | null;
+  /** Fills the name while there's no saved profile yet (the name given at sign-up). */
+  suggestedName?: string;
   onSaved?: () => void;
   submitLabel?: string;
 }
 
 /** Name and phone that go on booking requests, so the studio can contact the customer. */
-export function ProfileForm({ profile, onSaved, submitLabel = 'Zapisz' }: ProfileFormProps) {
+export function ProfileForm({ profile, suggestedName = '', onSaved, submitLabel = 'Zapisz' }: ProfileFormProps) {
   const { addToast } = useToast();
   const save = useSaveProfile();
   const {
@@ -24,7 +26,7 @@ export function ProfileForm({ profile, onSaved, submitLabel = 'Zapisz' }: Profil
     formState: { errors },
   } = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: { name: profile?.name ?? '', phone: profile?.phone ?? '' },
+    defaultValues: { name: profile?.name ?? suggestedName, phone: profile?.phone ?? '' },
   });
 
   const onSubmit = (values: ProfileValues) =>
