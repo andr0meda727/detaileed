@@ -48,6 +48,10 @@ for structural refactors go through all of it. Labels in quotes are what the scr
       "Prognoza" view shows when items run out.
 - [ ] Reports load for a chosen period.
 - [ ] Team: invite an employee, change a role; an employee doesn't see the team screen or the employees tab.
+- [ ] Messages ("Wiadomości"): the sidebar badge counts unread messages; opening a conversation clears it; a
+      customer's message arrives without a reload and the customer sees "Przeczytano" once it is open here; Enter
+      sends, Shift+Enter starts a line; "Napisz do klienta" on a request opens (or starts) that conversation; at
+      phone width the list and the thread show one at a time with a back arrow.
 
 **Settings**
 
@@ -83,6 +87,10 @@ for structural refactors go through all of it. Labels in quotes are what the scr
       price and when it was completed or cancelled; "Wystaw opinię" only on a visit waiting for a review (it goes
       away after sending); someone else's or a made-up id shows "Nie znaleziono wizyty". An accepted request links
       to its visit ("Szczegóły wizyty").
+- [ ] Messages (`/account/messages`): the "Moje konto" badge counts unread messages; "Napisz wiadomość" on a studio
+      page opens that conversation (signed out: through sign-in and back); "Napisz do studia" on a request does the
+      same; the studio's reply arrives without a reload; an unsent message offers "Ponów" and "Usuń"; without a name
+      in the contact details the site asks for one first.
 - [ ] `/for-studios`: the landing page and its dashboard demo in both themes and at phone width; its links work.
 - [ ] Page source: `noindex` on sign-in, password, account and booking pages, not on `/` or studio pages;
       `/robots.txt` lists the same paths; `/sitemap.xml` lists the published studios.

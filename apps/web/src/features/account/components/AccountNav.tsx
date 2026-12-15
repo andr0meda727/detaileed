@@ -9,6 +9,7 @@ const TABS = [
   { href: '/account/cars', label: 'Moje auta' },
   { href: '/account/bookings', label: 'Moje rezerwacje' },
   { href: '/account/visits', label: 'Wizyty' },
+  { href: '/account/messages', label: 'Wiadomości' },
   { href: '/account/reviews', label: 'Opinie' },
   { href: '/account/security', label: 'Hasło' },
 ];

@@ -165,7 +165,8 @@ export function seedRequests() {
     const request: OnlineRequest = {
       id: stableId(`request:${row.key}`),
       studioId: row.studio,
-      customerUserId: userId,
+      // Online requests always come from an account (the API requires one); only Marta's can sign in here.
+      customerUserId: userId ?? stableId(`customer:${email}`),
       status: row.status === 'Accepted' ? 'Pending' : row.status,
       preferredAt: at(state.today, row.preferred[0], row.preferred[1]),
       customerName: name,

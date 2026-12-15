@@ -41,7 +41,11 @@ would email (password reset, confirmation, team invitations) are printed in the 
   generated models. The API checks the token and `X-Studio-Id` like the real one, and errors are ProblemDetails with
   the `code`s the apps turn into messages (`BAY_TAKEN`, `LISTING_NOT_FOUND`, `CUSTOMER_GARAGE_FULL`, …).
   A customer's visits (`/api/me/bookings`) are the bookings of the studios' clients linked to their account. The
-  chat (`/api/conversations`, `/api/me/conversations`) is a stub: no conversations, nothing unread.
+  chat (`/api/conversations`, `/api/me/conversations`) keeps conversations and read state like the API: Auto Spa
+  Mokotów has three (two unread messages from a new customer), the demo customer two (the studio's last answer unread).
+- `/hubs/chat`: the chat hub for `@microsoft/signalr`, pushing `MessageReceived` and `ConversationRead` like the API
+  (staff call `WatchStudio(studioId)`). It offers only the long-polling transport (plain HTTP, no WebSocket server);
+  the client picks it by itself, so the apps need no settings for it.
 - CORS for any `http://localhost:*` origin.
 
 The data is in Europe/Warsaw and dated from today: about eight weeks of past visits and three weeks ahead, so today's
@@ -56,6 +60,7 @@ src/server.ts         entry point (port from --port, MOCK_API_PORT or 5180)
 src/app.ts            HTTP server: CORS, JSON, route matching, errors
 src/auth/             fake Supabase: accounts, signed tokens, /auth/v1 routes
 src/routes/           API handlers by area (studios, clients, bookings, planning, inventory, team, marketplace, …)
+src/hub/              the chat hub (SignalR over long polling)
 src/store/            in-memory state, access checks, the planner and the stock ledger
 src/fixtures/         sample data: seed() builds the fixed records, populate() generates bookings, requests, stock
 tests/                Vitest: sign-in with the real Supabase client, the spec coverage, data and mutations

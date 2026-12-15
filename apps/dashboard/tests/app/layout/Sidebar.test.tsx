@@ -13,7 +13,11 @@ const studios = [
   },
   { studioId: 'staff', name: 'Lśnij', role: 'Employee', address: null, timeZone: 'Europe/Warsaw' },
 ];
-const state = vi.hoisted(() => ({ studioIndex: 0, pending: 3 as number | undefined }));
+const state = vi.hoisted(() => ({
+  studioIndex: 0,
+  pending: 3 as number | undefined,
+  unread: 2 as number | undefined,
+}));
 
 vi.mock('@/features/studios', () => ({
   useStudio: () => ({ selectedStudio: studios[state.studioIndex] }),
@@ -22,10 +26,14 @@ vi.mock('@/features/studios', () => ({
 vi.mock('@/features/booking-requests', () => ({
   usePendingRequestsCount: () => ({ data: state.pending }),
 }));
+vi.mock('@/features/chat', () => ({
+  useUnreadMessagesCount: () => ({ data: state.unread }),
+}));
 
 beforeEach(() => {
   state.studioIndex = 0;
   state.pending = 3;
+  state.unread = 2;
   // jsdom has no ResizeObserver; Radix menus measure their trigger with one.
   vi.stubGlobal(
     'ResizeObserver',
@@ -68,6 +76,7 @@ describe('Sidebar', () => {
       'Panel główny',
       'Rezerwacje',
       'Zapytania3',
+      'Wiadomości2',
       'Grafik',
       'Klienci',
       'Zespół',
@@ -77,16 +86,19 @@ describe('Sidebar', () => {
     expect(within(nav).getByRole('link', { name: 'Rezerwacje' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('link', { name: /Panel główny/ })).not.toHaveAttribute('aria-current');
     expect(screen.getByLabelText('3 oczekujących')).toBeInTheDocument();
+    expect(screen.getByLabelText('2 nieprzeczytanych')).toBeInTheDocument();
   });
 
   it('hides the team and report screens from employees and the badge when nothing is pending', async () => {
     state.studioIndex = 1;
     state.pending = 0;
+    state.unread = 0;
     renderSidebar('/s/staff');
     const nav = await screen.findByRole('navigation', { name: 'Studio' });
     expect(within(nav).queryByRole('link', { name: 'Zespół' })).not.toBeInTheDocument();
     expect(within(nav).queryByRole('link', { name: 'Raporty' })).not.toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: 'Zapytania' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Wiadomości' })).toBeInTheDocument();
   });
 
   it('switches studios and links to the studio list', async () => {

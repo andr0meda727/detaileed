@@ -19,6 +19,16 @@ export function configureApiClient(next: ApiClientConfig): void {
   config = { ...next, baseUrl: next.baseUrl.replace(/\/+$/, '') };
 }
 
+/** The absolute URL of a path on the API (`/api/...`, `/hubs/...`). */
+export function apiUrl(path: string): string {
+  return `${config.baseUrl}${path}`;
+}
+
+/** The signed-in user's access token, as the app registered it; null for anonymous calls. */
+export async function getAccessToken(): Promise<string | null> {
+  return (await config.getToken?.()) ?? null;
+}
+
 /** RFC 7807 problem details as the API returns them. */
 export interface ProblemDetails {
   type?: string;
@@ -68,7 +78,7 @@ async function buildHeaders(init?: RequestInit): Promise<Headers> {
   if (typeof init?.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  const token = await config.getToken?.();
+  const token = await getAccessToken();
   if (token) headers.set('Authorization', `Bearer ${token}`);
   const studioId = config.getStudioId?.();
   if (studioId && !headers.has('X-Studio-Id')) headers.set('X-Studio-Id', studioId);
@@ -93,7 +103,7 @@ async function readBody(response: Response): Promise<unknown> {
  * Resolves with the parsed JSON body (undefined for 204/empty), rejects with `ApiError` for non-2xx.
  */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${config.baseUrl}${path}`, { ...init, headers: await buildHeaders(init) });
+  const response = await fetch(apiUrl(path), { ...init, headers: await buildHeaders(init) });
   const body = await readBody(response);
   if (!response.ok) {
     throw new ApiError(response.status, body as ProblemDetails | string | undefined);

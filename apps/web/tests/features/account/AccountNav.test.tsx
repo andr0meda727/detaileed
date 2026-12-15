@@ -18,6 +18,7 @@ describe('AccountNav', () => {
     expect(other).toHaveAttribute('href', '/account/security');
     expect(other).toHaveAttribute('aria-selected', 'false');
     expect(screen.getByRole('tab', { name: 'Wizyty' })).toHaveAttribute('href', '/account/visits');
+    expect(screen.getByRole('tab', { name: 'Wiadomości' })).toHaveAttribute('href', '/account/messages');
   });
 
   it('keeps the visits tab marked on a visit page, and the first tab off it', () => {

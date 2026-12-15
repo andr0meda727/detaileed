@@ -5,6 +5,7 @@ describe('pageName', () => {
   it('names the studio screens by route id', () => {
     expect(pageName('/_signed-in/s/$studioId/')).toBe('Panel główny');
     expect(pageName('/_signed-in/s/$studioId/tasks')).toBe('Rezerwacje');
+    expect(pageName('/_signed-in/s/$studioId/messages')).toBe('Wiadomości');
     expect(pageName('/_signed-in/s/$studioId/settings/user')).toBe('Moje konto');
   });
 

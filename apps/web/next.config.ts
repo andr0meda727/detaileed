@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   // A self-contained server in .next/standalone for the Docker image.
   output: 'standalone',
   // The workspace packages ship TypeScript sources.
-  transpilePackages: ['@detaileed/ui', '@detaileed/api-client', '@detaileed/domain'],
+  transpilePackages: ['@detaileed/ui', '@detaileed/api-client', '@detaileed/domain', '@detaileed/chat'],
   // Trace and bundle from the monorepo root, so packages outside apps/web are included.
   outputFileTracingRoot: repoRoot,
   turbopack: { root: repoRoot },

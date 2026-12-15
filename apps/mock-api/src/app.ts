@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { HttpError, Reply } from './http.ts';
+import { handleHub } from './hub/chatHub.ts';
 import { matchRoute, pathExists, type MockRequest } from './router.ts';
 import { routes } from './routes/index.ts';
 import { resetStore } from './store/store.ts';
@@ -67,6 +68,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (method === 'GET' && path === '/') {
     return send(res, 200, { name: '@detaileed/mock-api', routes: routes.length, reset: 'POST /__mock/reset' });
   }
+  // SignalR hubs (long polling) answer on the raw request.
+  if (path.toLowerCase().startsWith('/hubs/') && (await handleHub(req, res, url))) return;
   if (method === 'POST' && path === '/__mock/reset') {
     resetStore();
     return send(res, 204, undefined);

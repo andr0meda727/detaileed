@@ -7,6 +7,7 @@ const PAGE_NAMES: Record<string, string> = {
   '/tasks': 'Rezerwacje',
   '/archived': 'Archiwum',
   '/requests': 'Zapytania',
+  '/messages': 'Wiadomości',
   '/board': 'Grafik',
   '/clients': 'Klienci',
   '/team': 'Zespół',

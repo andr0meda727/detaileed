@@ -6,6 +6,7 @@ import {
   GanttChart,
   Inbox,
   LayoutDashboard,
+  MessagesSquare,
   Package,
   Settings,
   Shield,
@@ -15,6 +16,7 @@ import {
 import { Button, cn, Logo } from '@detaileed/ui';
 import { useStudio } from '@/features/studios';
 import { usePendingRequestsCount } from '@/features/booking-requests';
+import { useUnreadMessagesCount } from '@/features/chat';
 import { isEmployeeRole } from '@/shared/lib/studioRole';
 import { NavLink } from '@/app/layout/NavLink';
 import { StudioSwitcher } from '@/app/layout/StudioSwitcher';
@@ -34,6 +36,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ studioId, onLogout, isOpen = f
   const { selectedStudio } = useStudio();
   const isEmployee = isEmployeeRole(selectedStudio?.role);
   const { data: pendingRequests } = usePendingRequestsCount();
+  const { data: unreadMessages } = useUnreadMessagesCount();
 
   // Escape closes the drawer on phones.
   useEffect(() => {
@@ -49,6 +52,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ studioId, onLogout, isOpen = f
     { to: '/s/$studioId', icon: LayoutDashboard, label: 'Panel główny' },
     { to: '/s/$studioId/tasks', icon: CalendarDays, label: 'Rezerwacje' },
     { to: '/s/$studioId/requests', icon: Inbox, label: 'Zapytania', badge: pendingRequests },
+    {
+      to: '/s/$studioId/messages',
+      icon: MessagesSquare,
+      label: 'Wiadomości',
+      badge: unreadMessages,
+      badgeLabel: 'nieprzeczytanych',
+    },
     { to: '/s/$studioId/board', icon: GanttChart, label: 'Grafik' },
     { to: '/s/$studioId/clients', icon: Users, label: 'Klienci' },
     ...(isEmployee ? [] : [{ to: '/s/$studioId/team', icon: Shield, label: 'Zespół' } satisfies NavItem]),

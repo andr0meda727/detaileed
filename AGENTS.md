@@ -16,6 +16,8 @@ packages/ui/        @detaileed/ui: design system: styles/theme.css (Tailwind v4 
                     utilities), components/ (Button, Badge, Modal, FormInput, …), toast/, captcha/, hooks/, map/
 packages/domain/    @detaileed/domain: pure TS helpers shared by the apps (studioTime, vehicleSize, serviceCategory,
                     money, apiErrors, listing), imported by module: `@detaileed/domain/studioTime`
+packages/chat/      @detaileed/chat: customer–studio chat shared by both apps: model/, api/ (React Query hooks for
+                    either side, useChatLive over the SignalR hub /hubs/chat) and components/ (ChatInbox, ChatThread)
 packages/config/    shared tsconfig (base/react), ESLint flat config, Prettier config
 docs/               architecture.md, regression-checklist.md, re-architecture-plan.md
 ```

@@ -14,7 +14,12 @@ export async function startMock(): Promise<Mock> {
   const { port } = server.address() as AddressInfo;
   return {
     url: `http://127.0.0.1:${port}`,
-    close: () => new Promise((resolve) => server.close(() => resolve())),
+    close: () =>
+      new Promise((resolve) => {
+        server.close(() => resolve());
+        // Hub polls wait for messages; don't let them hold the server open.
+        server.closeAllConnections();
+      }),
   };
 }
 

@@ -4,6 +4,7 @@ import type { BookingRequest } from '@/features/booking-requests/model/types';
 import { RequestSummary } from '@/features/booking-requests/components/RequestSummary';
 import { AcceptRequestForm } from '@/features/booking-requests/components/AcceptRequestForm';
 import { RejectRequestForm } from '@/features/booking-requests/components/RejectRequestForm';
+import { WriteToCustomerButton } from '@/features/booking-requests/components/WriteToCustomerButton';
 
 interface RequestDetailsModalProps {
   /** The request to show; null while the list is loading or when it isn't on the loaded page. */
@@ -35,6 +36,9 @@ export function RequestDetailsModal({ request, missing, timeZone, onClose }: Req
       ) : (
         <div className="flex flex-col gap-6">
           <RequestSummary request={request} timeZone={timeZone} />
+          <div className="-mt-2 flex">
+            <WriteToCustomerButton requestId={request.id} />
+          </div>
           {request.status === 'Pending' && (
             <div className="flex flex-col gap-4 border-t border-border pt-5">
               <SegmentedControl

@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@detaileed/api-client": "workspace:*",
+    "@detaileed/chat": "workspace:*",
     "@detaileed/domain": "workspace:*",
     "@detaileed/ui": "workspace:*",
     "@fontsource-variable/geist": "^5.3.0",

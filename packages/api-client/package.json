@@ -22,5 +22,8 @@
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.90.0"
+  },
+  "dependencies": {
+    "@microsoft/signalr": "^10.0.11"
   }
 }

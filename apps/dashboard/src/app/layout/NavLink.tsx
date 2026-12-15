@@ -9,7 +9,15 @@ interface NavLinkProps extends NavItem {
 }
 
 /** One sidebar link; the active one gets the `muted` fill and full-strength text. */
-export const NavLink: React.FC<NavLinkProps> = ({ to, studioId, icon: Icon, label, badge, onNavigate }) => {
+export const NavLink: React.FC<NavLinkProps> = ({
+  to,
+  studioId,
+  icon: Icon,
+  label,
+  badge,
+  badgeLabel = 'oczekujących',
+  onNavigate,
+}) => {
   const matchRoute = useMatchRoute();
   // The dashboard is the studio's index, so only an exact match counts as active there.
   const exact = to === '/s/$studioId';
@@ -30,7 +38,7 @@ export const NavLink: React.FC<NavLinkProps> = ({ to, studioId, icon: Icon, labe
       <span className="truncate">{label}</span>
       {!!badge && (
         <span
-          aria-label={`${badge} oczekujących`}
+          aria-label={`${badge} ${badgeLabel}`}
           className="ml-auto rounded-full border border-border-strong px-1.5 font-mono text-xs tabular-nums text-foreground"
         >
           {badge > 99 ? '99+' : badge}

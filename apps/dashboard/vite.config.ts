@@ -14,6 +14,12 @@ export default defineConfig(() => {
           target: 'https://api.detaileed.com',
           changeOrigin: true,
         },
+        // SignalR hubs (the chat): negotiation over HTTP, then a WebSocket.
+        '^/hubs/.*': {
+          target: 'https://api.detaileed.com',
+          changeOrigin: true,
+          ws: true,
+        },
       },
     },
     plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
